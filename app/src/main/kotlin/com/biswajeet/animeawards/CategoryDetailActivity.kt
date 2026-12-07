@@ -193,7 +193,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         options.forEach { opt ->
             val btn = TextView(this)
             btn.text = opt
-            btn.setTextColor(ContextCompat.getColorStateList(this, R.color.tc_brutalist_invert)!!)
+            btn.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
             btn.textSize = 14f
             btn.typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
             btn.letterSpacing = 0.05f

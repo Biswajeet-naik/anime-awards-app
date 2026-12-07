@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Solid Ivory background instantly on press -->
+    <!-- Instant sharp shutter flash (15% White) on press, zero fade -->
     <item android:state_pressed="true">
-        <shape><solid android:color="@color/ed_ivory" /></shape>
+        <shape><solid android:color="#26FFFFFF" /></shape>
     </item>
     <item android:drawable="@android:color/transparent" />
 </selector>
