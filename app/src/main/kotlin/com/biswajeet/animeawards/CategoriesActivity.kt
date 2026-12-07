@@ -162,6 +162,9 @@ class CategoriesActivity : AppCompatActivity() {
         if (animate) adapter.playEntrance()
         adapter.notifyDataSetChanged()
     
+    
+    }
+
     private fun animateYearChange(delta: Int) {
         val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
         val distance = 200f * delta
@@ -174,7 +177,7 @@ class CategoriesActivity : AppCompatActivity() {
             .withEndAction {
                 year += delta
                 
-                // Disable the grid stagger during the reel slam so the layout engine doesnt cancel our motion
+                // Disable list layout conflicts temporarily
                 val recycler = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.categoryList)
                 val oldAnim = recycler?.layoutAnimation
                 recycler?.layoutAnimation = null
@@ -188,12 +191,11 @@ class CategoriesActivity : AppCompatActivity() {
                     .setDuration(350)
                     .setInterpolator(androidx.interpolator.view.animation.FastOutSlowInInterpolator())
                     .withEndAction {
-                        // Restore normal entrance physics after the slam is done
+                        // Restore normal entrance physics
                         recycler?.layoutAnimation = oldAnim
                     }
                     .start()
             }
             .start()
     }
-
 }
