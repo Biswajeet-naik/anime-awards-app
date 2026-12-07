@@ -214,24 +214,30 @@ class CategoryDetailActivity : AppCompatActivity() {
                     "SEARCH YOUTUBE" -> {
                         val suffix = if (category.contains("Ending", ignoreCase = true)) "ending" else "opening"
                         val query = "${anime.title} anime $suffix"
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)))
                         
-                        // Dynamically scan installed apps to force routing through YouTube Morphe
+                        var targetPackage: String? = null
                         val pm = packageManager
                         for (appInfo in pm.getInstalledApplications(0)) {
                             val label = pm.getApplicationLabel(appInfo).toString()
                             if (label.contains("YouTube Morphe", ignoreCase = true) || label.equals("Morphe", ignoreCase = true)) {
-                                intent.setPackage(appInfo.packageName)
+                                targetPackage = appInfo.packageName
                                 break
                             }
                         }
                         
                         try {
+                            // Native Search Intent perfectly bypasses Android's domain verification
+                            val intent = Intent(Intent.ACTION_SEARCH)
+                            intent.putExtra(android.app.SearchManager.QUERY, query)
+                            if (targetPackage != null) {
+                                intent.setPackage(targetPackage)
+                            } else {
+                                intent.setPackage("com.google.android.youtube")
+                            }
                             startActivity(intent)
                         } catch (e: Exception) {
-                            // Fallback if strict routing fails
-                            intent.setPackage(null)
-                            startActivity(intent)
+                            val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)))
+                            startActivity(webIntent)
                         }
                     }
                     "REMOVE NOMINATION" -> {
