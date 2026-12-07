@@ -106,14 +106,14 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.layoutManager = grid
         recycler.adapter = adapter
 
-        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
 finish() }
 
-        btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
 if (player?.isPlaying == true) player?.pause() else player?.play()
         }
         
-        btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
 hidePlayerSheet() }
 
         refresh()
@@ -202,7 +202,7 @@ hidePlayerSheet() }
             btn.setPadding(56, 48, 56, 48)
             btn.background = ContextCompat.getDrawable(this, R.drawable.bg_brutalist_touch)
             
-            btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
 dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
@@ -317,7 +317,7 @@ dialog.dismiss()
             when (event.action) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
-                    v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                     true
                 }
                 android.view.MotionEvent.ACTION_MOVE -> {
