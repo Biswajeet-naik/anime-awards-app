@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="24dp"
+    android:background="@color/ed_charcoal"
+    android:orientation="vertical">
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/ed_line" />
+
+    <TextView
+        android:id="@+id/menuTitle"
+        style="@style/Ed.Display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp"
+        android:textColor="@color/ed_lavender"
+        android:textSize="20sp"
+        android:textAllCaps="true" />
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/ed_line" />
+
+    <LinearLayout
+        android:id="@+id/menuOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+        
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/ed_line" />
+</LinearLayout>

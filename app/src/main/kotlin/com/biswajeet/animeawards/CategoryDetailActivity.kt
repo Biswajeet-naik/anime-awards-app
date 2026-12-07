@@ -1,16 +1,20 @@
 package com.biswajeet.animeawards
 
+import android.app.Dialog
+import android.content.Intent
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -33,7 +37,6 @@ class CategoryDetailActivity : AppCompatActivity() {
     private val items = mutableListOf<CatItem>()
     private var genre: String? = null
 
-    // Brutalist Player Views
     private lateinit var playerSheet: LinearLayout
     private lateinit var exoPlayerView: PlayerView
     private lateinit var playerProgress: ProgressBar
@@ -139,7 +142,7 @@ class CategoryDetailActivity : AppCompatActivity() {
 
         val hint = when {
             allAnime.isEmpty() -> "No anime from $year in your list yet."
-            g != null -> "Tap an anime from $year to nominate it or pick the winner. $g anime are listed first."
+            g != null -> "Tap an anime from $year to nominate it or pick the winner."
             else -> "Tap an anime from $year to nominate it or pick the winner."
         }
         items.add(CatItem.Note(hint))
@@ -159,35 +162,60 @@ class CategoryDetailActivity : AppCompatActivity() {
                 items.add(CatItem.Tile(NomineeRow(anime, r, label), 0))
             }
         }
-
         adapter.notifyDataSetChanged()
     }
 
     private fun showOptions(anime: Anime) {
         val winner = Storage.getWinner(this, category, year)
         val isWinner = winner?.id == anime.id
-
         val nominees = Storage.getNominees(this, category, year).toMutableList()
         val isNominee = anime.id in nominees
 
         val hasMedia = category.contains("Opening", ignoreCase = true) || category.contains("Ending", ignoreCase = true)
         val options = mutableListOf<String>()
         
-        if (hasMedia) options.add("PLAY TRACK")
+        if (hasMedia) {
+            options.add("PLAY TRACK (ARCHIVE)")
+            options.add("SEARCH YOUTUBE")
+        }
         options.add(if (isNominee) "REMOVE NOMINATION" else "NOMINATE")
         options.add(if (isWinner) "REMOVE WINNER" else "MAKE WINNER")
+        options.add("CANCEL")
 
-        AlertDialog.Builder(this)
-            .setTitle(anime.title)
-            .setItems(options.toTypedArray()) { _, which ->
-                when (options[which]) {
-                    "PLAY TRACK" -> {
-                        Toast.makeText(this, "FETCHING ARCHIVE...", Toast.LENGTH_SHORT).show()
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_brutalist_menu)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        dialog.findViewById<TextView>(R.id.menuTitle).text = anime.title
+        val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
+
+        options.forEach { opt ->
+            val btn = TextView(this)
+            btn.text = opt
+            btn.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
+            btn.textSize = 14f
+            btn.typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            btn.letterSpacing = 0.05f
+            btn.setPadding(56, 48, 56, 48)
+            btn.background = ContextCompat.getDrawable(this, androidx.appcompat.R.drawable.abc_item_background_holo_dark)
+            
+            btn.setOnClickListener {
+                dialog.dismiss()
+                when (opt) {
+                    "PLAY TRACK (ARCHIVE)" -> {
+                        Toast.makeText(this, "PINGING SERVER...", Toast.LENGTH_SHORT).show()
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
                         AnimeThemesApi.fetchVideoUrl(anime, type) { url, err ->
                             if (url != null) showPlayerSheet(url, anime.title)
-                            else AlertDialog.Builder(this@CategoryDetailActivity).setTitle("Diagnostic Report").setMessage(err ?: "Unknown Error").setPositiveButton("CLOSE", null).show()
+                            else showDiagnosticReport(err ?: "UNKNOWN ERROR")
                         }
+                    }
+                    "SEARCH YOUTUBE" -> {
+                        val suffix = if (category.contains("Ending", ignoreCase = true)) "ending" else "opening"
+                        val query = "${anime.title} anime $suffix"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)))
+                        startActivity(intent)
                     }
                     "REMOVE NOMINATION" -> {
                         nominees.remove(anime.id)
@@ -205,16 +233,43 @@ class CategoryDetailActivity : AppCompatActivity() {
                         refresh()
                     }
                     "MAKE WINNER" -> {
-                        if (!isNominee) {
-                            nominees.add(anime.id)
-                            Storage.saveNominees(this, category, nominees, year)
-                        }
+                        if (!isNominee) nominees.add(anime.id)
+                        Storage.saveNominees(this, category, nominees, year)
                         Storage.setWinner(this, category, anime.id, year)
                         refresh()
                     }
                 }
             }
-            .show()
+            container.addView(btn)
+            
+            if (opt != options.last()) {
+                val line = View(this)
+                line.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
+                line.setBackgroundColor(ContextCompat.getColor(this, R.color.ed_line))
+                container.addView(line)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showDiagnosticReport(message: String) {
+        val errDialog = Dialog(this)
+        errDialog.setContentView(R.layout.dialog_brutalist_menu)
+        errDialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        errDialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        
+        errDialog.findViewById<TextView>(R.id.menuTitle).text = "SERVER OUTAGE"
+        errDialog.findViewById<TextView>(R.id.menuTitle).setTextColor(ContextCompat.getColor(this, R.color.ed_dim))
+        
+        val msg = TextView(this)
+        msg.text = message
+        msg.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
+        msg.textSize = 14f
+        msg.typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+        msg.setPadding(56, 48, 56, 48)
+        
+        errDialog.findViewById<LinearLayout>(R.id.menuOptions).addView(msg)
+        errDialog.show()
     }
 
     private fun showPlayerSheet(url: String, trackName: String) {
@@ -264,9 +319,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         player?.let {
             val pos = it.currentPosition
             val dur = it.duration
-            if (dur > 0) {
-                playerProgress.progress = ((pos * 1000) / dur).toInt()
-            }
+            if (dur > 0) playerProgress.progress = ((pos * 1000) / dur).toInt()
         }
     }
 
