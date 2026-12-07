@@ -184,7 +184,7 @@ class CategoryDetailActivity : AppCompatActivity() {
                     "PLAY TRACK" -> {
                         Toast.makeText(this, "FETCHING ARCHIVE...", Toast.LENGTH_SHORT).show()
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
-                        AnimeThemesApi.fetchVideoUrl(anime.id, type) { url ->
+                        AnimeThemesApi.fetchVideoUrl(anime.title, type) { url ->
                             if (url != null) showPlayerSheet(url, anime.title)
                             else Toast.makeText(this, "ERR: NO ARCHIVE ENTRY", Toast.LENGTH_SHORT).show()
                         }

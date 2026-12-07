@@ -5,23 +5,22 @@ import android.os.Looper
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import kotlin.concurrent.thread
 
 object AnimeThemesApi {
 
-    /**
-     * @param aniListId The exact AniList ID from your database.
-     * @param type "OP" for Best Opening, "ED" for Best Ending.
-     */
-    fun fetchVideoUrl(aniListId: Int, type: String, callback: (String?) -> Unit) {
+    fun fetchVideoUrl(title: String, type: String, callback: (String?) -> Unit) {
         thread {
             try {
-                // Filter the AnimeThemes REST API directly by your AniList ID
+                // Strip special characters that might confuse the search, but keep spaces
+                val cleanTitle = title.replace(Regex("[^a-zA-Z0-9 ]"), "")
+                val encodedTitle = URLEncoder.encode(cleanTitle, "UTF-8")
+                
+                // Use the flexible search query instead of the strict ID filter
                 val urlStr = "https://api.animethemes.moe/anime" +
-                        "?include=animethemes.animethemeentries.videos" +
-                        "&filter[has]=resources" +
-                        "&filter[site]=AniList" +
-                        "&filter[external_id]=$aniListId"
+                        "?q=$encodedTitle" +
+                        "&include=animethemes.animethemeentries.videos"
                 
                 val url = URL(urlStr)
                 val conn = url.openConnection() as HttpURLConnection
@@ -37,28 +36,30 @@ object AnimeThemesApi {
 
                     var webmUrl: String? = null
 
+                    // Loop through results to find the first one with the requested theme
                     if (animeArray != null && animeArray.length() > 0) {
-                        val animeObj = animeArray.getJSONObject(0)
-                        val themes = animeObj.optJSONArray("animethemes")
+                        for (a in 0 until animeArray.length()) {
+                            val animeObj = animeArray.getJSONObject(a)
+                            val themes = animeObj.optJSONArray("animethemes")
 
-                        if (themes != null) {
-                            for (i in 0 until themes.length()) {
-                                val theme = themes.getJSONObject(i)
-                                val themeType = theme.optString("type")
+                            if (themes != null) {
+                                for (i in 0 until themes.length()) {
+                                    val theme = themes.getJSONObject(i)
+                                    val themeType = theme.optString("type")
 
-                                // Match OP (Opening) or ED (Ending)
-                                if (themeType.startsWith(type)) {
-                                    val entries = theme.optJSONArray("animethemeentries")
-                                    if (entries != null && entries.length() > 0) {
-                                        val videos = entries.getJSONObject(0).optJSONArray("videos")
-                                        if (videos != null && videos.length() > 0) {
-                                            // Grab the direct streaming link
-                                            webmUrl = videos.getJSONObject(0).optString("link")
-                                            break
+                                    if (themeType.startsWith(type)) {
+                                        val entries = theme.optJSONArray("animethemeentries")
+                                        if (entries != null && entries.length() > 0) {
+                                            val videos = entries.getJSONObject(0).optJSONArray("videos")
+                                            if (videos != null && videos.length() > 0) {
+                                                webmUrl = videos.getJSONObject(0).optString("link")
+                                                break
+                                            }
                                         }
                                     }
                                 }
                             }
+                            if (webmUrl != null) break
                         }
                     }
                     Handler(Looper.getMainLooper()).post { callback(webmUrl) }
