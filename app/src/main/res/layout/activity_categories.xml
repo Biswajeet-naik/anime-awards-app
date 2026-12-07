@@ -65,9 +65,12 @@
                             android:text="AWARDS"
                             android:textColor="@color/ed_ivory"
                             android:textSize="60sp" 
-        android:scaleY="1.4"
-        android:scaleX="0.9"
-        android:letterSpacing="-0.04" />
+        
+        
+        android:letterSpacing="-0.04" 
+        android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold"
+        android:letterSpacing="-0.05" />
 
                         <TextView
                             android:id="@+id/yearText"
@@ -78,9 +81,12 @@
                             android:maxLines="1"
                             android:textColor="@color/ed_ivory"
                             android:textSize="112sp" 
-        android:scaleY="1.4"
-        android:scaleX="0.9"
-        android:letterSpacing="-0.04" />
+        
+        
+        android:letterSpacing="-0.04" 
+        android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold"
+        android:letterSpacing="-0.05" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -187,9 +193,12 @@
                             android:layout_height="wrap_content"
                             android:textColor="@color/ed_ink"
                             android:textSize="100sp" 
-        android:scaleY="1.4"
-        android:scaleX="0.9"
-        android:letterSpacing="-0.04" />
+        
+        
+        android:letterSpacing="-0.04" 
+        android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold"
+        android:letterSpacing="-0.05" />
 
                         <TextView
                             android:id="@+id/countLabel"
