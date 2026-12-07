@@ -215,27 +215,14 @@ class CategoryDetailActivity : AppCompatActivity() {
                         val suffix = if (category.contains("Ending", ignoreCase = true)) "ending" else "opening"
                         val query = "${anime.title} anime $suffix"
                         
-                        var targetPackage: String? = null
-                        val pm = packageManager
-                        for (appInfo in pm.getInstalledApplications(0)) {
-                            val label = pm.getApplicationLabel(appInfo).toString()
-                            if (label.contains("YouTube Morphe", ignoreCase = true) || label.equals("Morphe", ignoreCase = true)) {
-                                targetPackage = appInfo.packageName
-                                break
-                            }
-                        }
-                        
                         try {
-                            // Native Search Intent perfectly bypasses Android's domain verification
-                            val intent = Intent(Intent.ACTION_SEARCH)
-                            intent.putExtra(android.app.SearchManager.QUERY, query)
-                            if (targetPackage != null) {
-                                intent.setPackage(targetPackage)
-                            } else {
-                                intent.setPackage("com.google.android.youtube")
-                            }
-                            startActivity(intent)
+                            // The custom scheme bypasses domain verification and hooks directly into Modded APKs
+                            val uri = Uri.parse("vnd.youtube://results?search_query=" + Uri.encode(query))
+                            val intent = Intent(Intent.ACTION_VIEW, uri)
+                            // Force Android to show the App Chooser if multiple YouTube variants intercept the scheme
+                            startActivity(Intent.createChooser(intent, "Open via..."))
                         } catch (e: Exception) {
+                            // Fallback to web browser if both are missing
                             val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)))
                             startActivity(webIntent)
                         }
