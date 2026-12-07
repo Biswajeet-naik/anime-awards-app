@@ -2,51 +2,147 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ed_charcoal"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:fitsSystemWindows="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Search Anime"
-        android:textSize="24sp"
-        android:textStyle="bold" />
-
+    <!-- Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="INDEX / ANILIST ARCHIVE"
+            android:textColor="@color/ed_lavender" />
+
+        <TextView
+            style="@style/Ed.Display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="SEARCH\nDATABASE"
+            android:textColor="@color/ed_ivory"
+            android:textSize="52sp"
+            android:lineSpacingExtra="-8dp"/>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Search Input Console -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:background="@color/ed_charcoal">
 
         <EditText
             android:id="@+id/searchInput"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:hint="Type an anime title"
+            android:background="@null"
+            android:hint="TYPE ANIME TITLE..."
+            android:textColorHint="@color/ed_muted"
+            android:textColor="@color/ed_ivory"
+            android:textSize="16sp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:fontFamily="sans-serif-condensed"
+            android:textAllCaps="true"
             android:imeOptions="actionSearch"
-            android:inputType="text"
+            android:inputType="textNoSuggestions|textVisiblePassword"
             android:maxLines="1" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/ed_line" />
 
         <Button
             android:id="@+id/searchGoButton"
+            style="@style/Ed.Action"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Search" />
+            android:layout_height="match_parent"
+            android:text="SEARCH"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/statusText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:visibility="gone" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
 
+    <!-- Results Meta -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="QUERY RESULTS"
+            android:textColor="@color/ed_ivory" />
+
+        <TextView
+            android:id="@+id/statusText"
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="00 ENT"
+            android:textColor="@color/ed_muted" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Results List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/resultsRecycler"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+
+    <!-- Sharp Full-Width Brutalist Dock -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ed_charcoal"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/backButton"
+            style="@style/Ed.Label"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="←   MY ANIME"
+            android:textColor="@color/ed_ivory"
+            android:textSize="12sp" />
+    </LinearLayout>
 
 </LinearLayout>

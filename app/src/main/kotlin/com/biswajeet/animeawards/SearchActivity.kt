@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.graphics.drawable.ColorDrawable
+import androidx.core.content.ContextCompat
 
 class SearchActivity : AppCompatActivity() {
 
@@ -26,14 +28,23 @@ class SearchActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Force charcoal window to kill the old midnight-blue theme
+        val charcoal = ContextCompat.getColor(this, R.color.ed_charcoal)
+        window.setBackgroundDrawable(ColorDrawable(charcoal))
+        window.statusBarColor = charcoal
+        window.navigationBarColor = charcoal
+        
         setContentView(R.layout.activity_search)
 
         val input: EditText = findViewById(R.id.searchInput)
         val searchButton: Button = findViewById(R.id.searchGoButton)
         val recycler: RecyclerView = findViewById(R.id.resultsRecycler)
+        val backBtn: View = findViewById(R.id.backButton)
         statusText = findViewById(R.id.statusText)
 
-        adapter = AnimeAdapter(results, "+") { anime ->
+        // Using "ADD" as the explicit button text
+        adapter = AnimeAdapter(results, "ADD") { anime ->
             val added = Storage.addAnime(this, anime)
             val message = if (added) "Added ${anime.title}" else "Already in your list"
             Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
@@ -41,12 +52,10 @@ class SearchActivity : AppCompatActivity() {
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
-        // Suggestions while typing: wait for a short pause, then search.
         input.doAfterTextChanged { text ->
             scheduleSearch(text?.toString()?.trim() ?: "")
         }
 
-        // The Search button and keyboard search key search right away.
         searchButton.setOnClickListener {
             searchNow(input.text.toString().trim())
         }
@@ -58,6 +67,8 @@ class SearchActivity : AppCompatActivity() {
                 false
             }
         }
+        
+        backBtn.setOnClickListener { finish() }
     }
 
     private fun cancelPending() {
@@ -69,11 +80,10 @@ class SearchActivity : AppCompatActivity() {
         cancelPending()
 
         if (query.length < 2) {
-            // Too short: clear everything and ignore any search still loading.
             latestRequest++
             results.clear()
             adapter.notifyDataSetChanged()
-            statusText.visibility = View.GONE
+            statusText.text = "00 ENT"
             return
         }
 
@@ -89,24 +99,18 @@ class SearchActivity : AppCompatActivity() {
 
     private fun doSearch(query: String) {
         val requestId = ++latestRequest
-        statusText.text = "Searching..."
-        statusText.visibility = View.VISIBLE
+        statusText.text = "SEARCHING..."
 
         AniListApi.search(query) { found ->
-            // A newer search started while this one was loading: drop this answer.
             if (requestId != latestRequest) return@search
 
             if (found == null) {
-                statusText.text = "Couldn't reach AniList. Check your internet and try again."
+                statusText.text = "ERR: NETWORK"
             } else {
                 results.clear()
                 results.addAll(found)
                 adapter.notifyDataSetChanged()
-                if (found.isEmpty()) {
-                    statusText.text = "No results."
-                } else {
-                    statusText.visibility = View.GONE
-                }
+                statusText.text = String.format("%02d ENT", found.size)
             }
         }
     }
