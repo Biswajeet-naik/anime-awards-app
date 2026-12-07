@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/detailRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ed_charcoal"
-    android:fitsSystemWindows="true">
+    android:background="@color/ed_charcoal">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/animeChoiceList"
@@ -12,15 +12,30 @@
         android:clipToPadding="false"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
-        android:paddingBottom="112dp" />
+        android:paddingBottom="88dp" />
 
-    <Button
-        android:id="@+id/backButton"
-        style="@style/Ed.Pill"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/bottomDock"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="24dp"
-        android:text="← Awards" />
+        android:layout_gravity="bottom"
+        android:background="@color/ed_charcoal"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ed_line" />
+
+        <Button
+            android:id="@+id/backButton"
+            style="@style/Ed.Action"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="←   AWARDS"
+            android:textColor="@color/ed_ivory" />
+    </LinearLayout>
 
 </FrameLayout>

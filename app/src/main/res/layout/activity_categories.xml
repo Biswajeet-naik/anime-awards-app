@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/categoriesRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ed_charcoal">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="104dp">
+        android:paddingBottom="88dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -310,23 +312,27 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Floating navigation -->
-    <TextView
-        android:id="@+id/backButton"
-        style="@style/Ed.Label"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/bg_ed_pill"
-        android:clickable="true"
-        android:contentDescription="Back to My Anime"
-        android:focusable="true"
-        android:gravity="center"
-        android:paddingStart="22dp"
-        android:paddingEnd="22dp"
-        android:text="←   My anime"
-        android:textColor="@color/ed_ivory"
-        android:textSize="12sp" />
+    <LinearLayout
+        android:id="@+id/bottomDock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/ed_charcoal"
+        android:orientation="vertical">
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ed_line" />
+
+        <Button
+            android:id="@+id/backButton"
+            style="@style/Ed.Action"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="←   MY ANIME"
+            android:textColor="@color/ed_ivory" />
+    </LinearLayout>
 </FrameLayout>

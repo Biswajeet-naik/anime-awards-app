@@ -12,6 +12,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -35,7 +37,6 @@ class CategoriesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // This screen only: charcoal window and system bars.
         val charcoal = ContextCompat.getColor(this, R.color.ed_charcoal)
         window.setBackgroundDrawable(ColorDrawable(charcoal))
         window.statusBarColor = charcoal
@@ -43,7 +44,11 @@ class CategoriesActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_categories)
 
+        val root: View = findViewById(R.id.categoriesRoot)
+        val scrollView: View = findViewById(R.id.scrollView)
+        val bottomDock: View = findViewById(R.id.bottomDock)
         val recycler: RecyclerView = findViewById(R.id.categoryList)
+        
         yearText = findViewById(R.id.yearText)
         statusText = findViewById(R.id.statusText)
         countText = findViewById(R.id.countText)
@@ -55,16 +60,30 @@ class CategoriesActivity : AppCompatActivity() {
         prevButton = findViewById(R.id.prevYear)
         nextButton = findViewById(R.id.nextYear)
 
+        val scrollBasePadding = scrollView.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            root.setPadding(0, bars.top, 0, 0)
+            bottomDock.setPadding(0, 0, 0, bars.bottom)
+            scrollView.setPadding(
+                scrollView.paddingLeft,
+                scrollView.paddingTop,
+                scrollView.paddingRight,
+                scrollBasePadding + bars.bottom
+            )
+            insets
+        }
+
         adapter = CategoryAdapter(rows) { categoryName ->
             val intent = Intent(this, CategoryDetailActivity::class.java)
             intent.putExtra("category", categoryName)
             intent.putExtra("year", year)
+            intent.putExtra("number", Storage.CATEGORIES.indexOf(categoryName) + 1)
             startActivity(intent)
         }
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
-        // Same as the My Anime screen: ← goes to a newer year, → goes to an older year
         prevButton.setOnClickListener { moveYear(-1) }
         nextButton.setOnClickListener { moveYear(1) }
 
@@ -92,7 +111,6 @@ class CategoriesActivity : AppCompatActivity() {
         statusText.visibility = if (message == null) View.GONE else View.VISIBLE
     }
 
-    // step = 1 goes to an older year, step = -1 goes to a newer year.
     private fun moveYear(step: Int) {
         val years = Storage.yearsAvailable(this)
         val index = years.indexOf(year)

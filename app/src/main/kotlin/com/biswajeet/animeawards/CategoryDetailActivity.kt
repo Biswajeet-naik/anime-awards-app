@@ -1,9 +1,14 @@
 package com.biswajeet.animeawards
 
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -19,21 +24,41 @@ class CategoryDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        val charcoal = ContextCompat.getColor(this, R.color.ed_charcoal)
+        window.setBackgroundDrawable(ColorDrawable(charcoal))
+        window.statusBarColor = charcoal
+        window.navigationBarColor = charcoal
+        
         setContentView(R.layout.activity_category_detail)
+
+        val root: View = findViewById(R.id.detailRoot)
+        val bottomDock: View = findViewById(R.id.bottomDock)
+        val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
 
         category = intent.getStringExtra("category") ?: "Award"
         year = intent.getIntExtra("year", Storage.currentYear())
-        // Optional: the Awards screen can pass the category's number (1, 2, 3...)
         number = intent.getIntExtra("number", -1)
         genre = Storage.GENRE_CATEGORIES[category]
 
-        // Every anime released this year can be nominated in any category.
         allAnime = Storage.getAnimeForYear(this, year)
 
-        val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
+        val listBasePadding = recycler.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            root.setPadding(0, bars.top, 0, 0)
+            bottomDock.setPadding(0, 0, 0, bars.bottom)
+            recycler.setPadding(
+                recycler.paddingLeft,
+                recycler.paddingTop,
+                recycler.paddingRight,
+                listBasePadding + bars.bottom
+            )
+            insets
+        }
+
         adapter = NomineeAdapter(items, { anime -> showOptions(anime) }, { removeWinner() })
 
-        // Tiles take 1 of 2 columns; headers, winner panel and sections take both.
         val grid = GridLayoutManager(this, 2)
         grid.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int =
@@ -42,7 +67,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.layoutManager = grid
         recycler.adapter = adapter
 
-        findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.backButton).setOnClickListener { finish() }
 
         refresh()
     }
@@ -57,7 +82,6 @@ class CategoryDetailActivity : AppCompatActivity() {
         val winner = Storage.getWinner(this, category, year)
         val g = genre
 
-        // 0 = winner, 1 = nominees, 2 = genre matches, 3 = everything else
         fun rank(anime: Anime): Int = when {
             anime.id == winner?.id -> 0
             anime.id in nominees -> 1
