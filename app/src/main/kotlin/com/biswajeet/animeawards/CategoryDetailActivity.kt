@@ -215,7 +215,24 @@ class CategoryDetailActivity : AppCompatActivity() {
                         val suffix = if (category.contains("Ending", ignoreCase = true)) "ending" else "opening"
                         val query = "${anime.title} anime $suffix"
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)))
-                        startActivity(intent)
+                        
+                        // Dynamically scan installed apps to force routing through YouTube Morphe
+                        val pm = packageManager
+                        for (appInfo in pm.getInstalledApplications(0)) {
+                            val label = pm.getApplicationLabel(appInfo).toString()
+                            if (label.contains("YouTube Morphe", ignoreCase = true) || label.equals("Morphe", ignoreCase = true)) {
+                                intent.setPackage(appInfo.packageName)
+                                break
+                            }
+                        }
+                        
+                        try {
+                            startActivity(intent)
+                        } catch (e: Exception) {
+                            // Fallback if strict routing fails
+                            intent.setPackage(null)
+                            startActivity(intent)
+                        }
                     }
                     "REMOVE NOMINATION" -> {
                         nominees.remove(anime.id)
