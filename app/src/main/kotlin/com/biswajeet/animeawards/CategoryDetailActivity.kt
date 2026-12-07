@@ -186,7 +186,7 @@ class CategoryDetailActivity : AppCompatActivity() {
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
                         AnimeThemesApi.fetchVideoUrl(anime, type) { url, err ->
                             if (url != null) showPlayerSheet(url, anime.title)
-                            else Toast.makeText(this, err ?: "ERR: NO ARCHIVE ENTRY", Toast.LENGTH_LONG).show()
+                            else AlertDialog.Builder(this@CategoryDetailActivity).setTitle("Diagnostic Report").setMessage(err ?: "Unknown Error").setPositiveButton("CLOSE", null).show()
                         }
                     }
                     "REMOVE NOMINATION" -> {
