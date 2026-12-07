@@ -2,15 +2,26 @@ package com.biswajeet.animeawards
 
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 
 class CategoryDetailActivity : AppCompatActivity() {
 
@@ -21,6 +32,23 @@ class CategoryDetailActivity : AppCompatActivity() {
     private var allAnime: List<Anime> = emptyList()
     private val items = mutableListOf<CatItem>()
     private var genre: String? = null
+
+    // Brutalist Player Views
+    private lateinit var playerSheet: LinearLayout
+    private lateinit var exoPlayerView: PlayerView
+    private lateinit var playerProgress: ProgressBar
+    private lateinit var playerTrackName: TextView
+    private lateinit var btnPlayPause: TextView
+    private lateinit var btnClosePlayer: TextView
+    
+    private var player: ExoPlayer? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val updateProgressAction = object : Runnable {
+        override fun run() {
+            updateProgress()
+            handler.postDelayed(this, 100)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +63,13 @@ class CategoryDetailActivity : AppCompatActivity() {
         val root: View = findViewById(R.id.detailRoot)
         val bottomDock: View = findViewById(R.id.bottomDock)
         val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
+        
+        playerSheet = findViewById(R.id.playerSheet)
+        exoPlayerView = findViewById(R.id.exoPlayerView)
+        playerProgress = findViewById(R.id.playerProgress)
+        playerTrackName = findViewById(R.id.playerTrackName)
+        btnPlayPause = findViewById(R.id.btnPlayPause)
+        btnClosePlayer = findViewById(R.id.btnClosePlayer)
 
         category = intent.getStringExtra("category") ?: "Award"
         year = intent.getIntExtra("year", Storage.currentYear())
@@ -48,6 +83,7 @@ class CategoryDetailActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             root.setPadding(0, bars.top, 0, 0)
             bottomDock.setPadding(0, 0, 0, bars.bottom)
+            playerSheet.setPadding(0, 0, 0, bars.bottom)
             recycler.setPadding(
                 recycler.paddingLeft,
                 recycler.paddingTop,
@@ -68,6 +104,12 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.adapter = adapter
 
         findViewById<View>(R.id.backButton).setOnClickListener { finish() }
+
+        btnPlayPause.setOnClickListener {
+            if (player?.isPlaying == true) player?.pause() else player?.play()
+        }
+        
+        btnClosePlayer.setOnClickListener { hidePlayerSheet() }
 
         refresh()
     }
@@ -96,26 +138,16 @@ class CategoryDetailActivity : AppCompatActivity() {
         items.add(CatItem.Winner(winner))
 
         val hint = when {
-            allAnime.isEmpty() ->
-                "No anime from $year in your list yet. Add some with Search & Add or import."
-            g != null ->
-                "Tap an anime from $year to nominate it or pick the winner. $g anime are listed first."
-            else ->
-                "Tap an anime from $year to nominate it or pick the winner."
+            allAnime.isEmpty() -> "No anime from $year in your list yet."
+            g != null -> "Tap an anime from $year to nominate it or pick the winner. $g anime are listed first."
+            else -> "Tap an anime from $year to nominate it or pick the winner."
         }
         items.add(CatItem.Note(hint))
 
         val nomineeAnime = sorted.filter { rank(it) == 1 }
         if (nomineeAnime.isNotEmpty()) {
-            items.add(
-                CatItem.Section(
-                    if (winner != null) "Other nominees" else "Nominees",
-                    nomineeAnime.size
-                )
-            )
-            nomineeAnime.forEachIndexed { i, anime ->
-                items.add(CatItem.Tile(NomineeRow(anime, 1, ""), i + 1))
-            }
+            items.add(CatItem.Section(if (winner != null) "Other nominees" else "Nominees", nomineeAnime.size))
+            nomineeAnime.forEachIndexed { i, anime -> items.add(CatItem.Tile(NomineeRow(anime, 1, ""), i + 1)) }
         }
 
         val rest = sorted.filter { rank(it) >= 2 }
@@ -138,38 +170,112 @@ class CategoryDetailActivity : AppCompatActivity() {
         val nominees = Storage.getNominees(this, category, year).toMutableList()
         val isNominee = anime.id in nominees
 
-        val options = arrayOf(
-            if (isNominee) "Remove nomination" else "Nominate",
-            if (isWinner) "Remove winner status" else "Make winner"
-        )
+        val hasMedia = category.contains("Opening", ignoreCase = true) || category.contains("Ending", ignoreCase = true)
+        val options = mutableListOf<String>()
+        
+        if (hasMedia) options.add("PLAY TRACK")
+        options.add(if (isNominee) "REMOVE NOMINATION" else "NOMINATE")
+        options.add(if (isWinner) "REMOVE WINNER" else "MAKE WINNER")
 
         AlertDialog.Builder(this)
             .setTitle(anime.title)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> {
-                        if (isNominee) {
-                            nominees.remove(anime.id)
-                            if (isWinner) Storage.setWinner(this, category, null, year)
-                        } else {
-                            nominees.add(anime.id)
+            .setItems(options.toTypedArray()) { _, which ->
+                when (options[which]) {
+                    "PLAY TRACK" -> {
+                        Toast.makeText(this, "FETCHING ARCHIVE...", Toast.LENGTH_SHORT).show()
+                        val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
+                        AnimeThemesApi.fetchVideoUrl(anime.id, type) { url ->
+                            if (url != null) showPlayerSheet(url, anime.title)
+                            else Toast.makeText(this, "ERR: NO ARCHIVE ENTRY", Toast.LENGTH_SHORT).show()
                         }
-                        Storage.saveNominees(this, category, nominees, year)
                     }
-                    1 -> {
-                        if (isWinner) {
-                            Storage.setWinner(this, category, null, year)
-                        } else {
-                            if (!isNominee) {
-                                nominees.add(anime.id)
-                                Storage.saveNominees(this, category, nominees, year)
-                            }
-                            Storage.setWinner(this, category, anime.id, year)
+                    "REMOVE NOMINATION" -> {
+                        nominees.remove(anime.id)
+                        if (isWinner) Storage.setWinner(this, category, null, year)
+                        Storage.saveNominees(this, category, nominees, year)
+                        refresh()
+                    }
+                    "NOMINATE" -> {
+                        nominees.add(anime.id)
+                        Storage.saveNominees(this, category, nominees, year)
+                        refresh()
+                    }
+                    "REMOVE WINNER" -> {
+                        Storage.setWinner(this, category, null, year)
+                        refresh()
+                    }
+                    "MAKE WINNER" -> {
+                        if (!isNominee) {
+                            nominees.add(anime.id)
+                            Storage.saveNominees(this, category, nominees, year)
                         }
+                        Storage.setWinner(this, category, anime.id, year)
+                        refresh()
                     }
                 }
-                refresh()
             }
             .show()
+    }
+
+    private fun showPlayerSheet(url: String, trackName: String) {
+        playerSheet.visibility = View.VISIBLE
+        // Start completely off-screen
+        playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
+        
+        // Mechanical slide-up animation
+        playerSheet.animate()
+            .translationY(0f)
+            .setDuration(450)
+            .setInterpolator(FastOutSlowInInterpolator())
+            .start()
+
+        playerTrackName.text = trackName.uppercase()
+        
+        if (player == null) {
+            player = ExoPlayer.Builder(this).build()
+            exoPlayerView.player = player
+            player?.addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    btnPlayPause.text = if (isPlaying) "II PAUSE" else "► PLAY"
+                }
+            })
+        }
+        
+        val mediaItem = MediaItem.fromUri(url)
+        player?.setMediaItem(mediaItem)
+        player?.prepare()
+        player?.play()
+        handler.post(updateProgressAction)
+    }
+
+    private fun hidePlayerSheet() {
+        player?.pause()
+        playerSheet.animate()
+            .translationY(playerSheet.height.toFloat())
+            .setDuration(350)
+            .setInterpolator(FastOutSlowInInterpolator())
+            .withEndAction { 
+                playerSheet.visibility = View.INVISIBLE 
+                player?.stop()
+                handler.removeCallbacks(updateProgressAction)
+            }
+            .start()
+    }
+
+    private fun updateProgress() {
+        player?.let {
+            val pos = it.currentPosition
+            val dur = it.duration
+            if (dur > 0) {
+                playerProgress.progress = ((pos * 1000) / dur).toInt()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        player?.release()
+        player = null
+        handler.removeCallbacks(updateProgressAction)
     }
 }
