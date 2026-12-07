@@ -17,7 +17,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:baselineAligned="false">
 
         <TextView
             android:id="@+id/catNumber"
@@ -34,7 +35,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:lineSpacingMultiplier="0.95"
+            android:layout_gravity="center_vertical"
             android:paddingTop="2dp"
             android:textAllCaps="true"
             android:textColor="@color/ed_ivory"
