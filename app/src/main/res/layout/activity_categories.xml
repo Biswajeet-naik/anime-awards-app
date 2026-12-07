@@ -301,7 +301,8 @@
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 android:paddingStart="16dp"
-                android:paddingEnd="16dp" />
+                android:paddingEnd="16dp"
+                android:layoutAnimation="@anim/layout_grid_stagger" />
 
             <View
                 android:layout_width="match_parent"

@@ -163,6 +163,7 @@ class CategoryDetailActivity : AppCompatActivity() {
             }
         }
         adapter.notifyDataSetChanged()
+        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.animeChoiceList)?.scheduleLayoutAnimation()
     }
 
     private fun showOptions(anime: Anime) {

@@ -13,7 +13,8 @@
         android:clipToPadding="false"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
-        android:paddingBottom="88dp" />
+        android:paddingBottom="88dp"
+        android:layoutAnimation="@anim/layout_grid_stagger" />
 
     <LinearLayout
         android:id="@+id/bottomDock"
