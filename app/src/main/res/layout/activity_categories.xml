@@ -62,7 +62,7 @@
                             style="@style/Ed.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="SYS.AWARDS"
+                            android:text="AWARDS"
                             android:textColor="@color/ed_ivory"
                             android:textSize="60sp" 
         android:fontFamily="sans-serif-condensed"
