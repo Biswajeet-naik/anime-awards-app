@@ -108,11 +108,13 @@ class CategoryDetailActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.backButton).setOnClickListener { finish() }
 
-        btnPlayPause.setOnClickListener {
+        btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+
             if (player?.isPlaying == true) player?.pause() else player?.play()
         }
         
-        btnClosePlayer.setOnClickListener { hidePlayerSheet() }
+        btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+ hidePlayerSheet() }
 
         refresh()
     }
@@ -200,7 +202,8 @@ class CategoryDetailActivity : AppCompatActivity() {
             btn.setPadding(56, 48, 56, 48)
             btn.background = ContextCompat.getDrawable(this, R.drawable.bg_brutalist_touch)
             
-            btn.setOnClickListener {
+            btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+
                 dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
@@ -309,6 +312,31 @@ class CategoryDetailActivity : AppCompatActivity() {
         player?.prepare()
         player?.play()
         handler.post(updateProgressAction)
+
+        var startY = 0f
+        playerSheet.setOnTouchListener { v, event ->
+            when (event.action) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    startY = event.rawY
+                    true
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    val dy = event.rawY - startY
+                    if (dy > 0) playerSheet.translationY = dy
+                    true
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    if (playerSheet.translationY > 250f) {
+                        hidePlayerSheet()
+                    } else {
+                        playerSheet.animate().translationY(0f).setDuration(250).setInterpolator(FastOutSlowInInterpolator()).start()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+
     }
 
     private fun hidePlayerSheet() {

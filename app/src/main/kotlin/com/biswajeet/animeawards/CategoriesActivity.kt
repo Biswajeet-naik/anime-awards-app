@@ -162,4 +162,30 @@ class CategoriesActivity : AppCompatActivity() {
         if (animate) adapter.playEntrance()
         adapter.notifyDataSetChanged()
     }
+
+    private fun animateYearChange(delta: Int) {
+        val decor = window.decorView as android.view.ViewGroup
+        val content = decor.findViewById<android.view.ViewGroup>(android.R.id.content)
+        val mainView = content.getChildAt(0)
+        
+        val distance = 150f * delta
+        mainView.animate()
+            .translationY(distance)
+            .alpha(0f)
+            .setDuration(120)
+            .setInterpolator(android.view.animation.AccelerateInterpolator())
+            .withEndAction {
+                year += delta
+                refresh()
+                mainView.translationY = -distance
+                mainView.animate()
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration(350)
+                    .setInterpolator(androidx.interpolator.view.animation.FastOutSlowInInterpolator())
+                    .start()
+            }
+            .start()
+    }
+
 }
