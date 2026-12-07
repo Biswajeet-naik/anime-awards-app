@@ -35,8 +35,8 @@ class ImportActivity : AppCompatActivity() {
         usernameInput.setText(prefs.getString("mal_username", ""))
         yearInput.setText(Calendar.getInstance().get(Calendar.YEAR).toString())
 
-        importButton.setOnClickListener {
-            val username = usernameInput.text.toString().trim()
+        importButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+val username = usernameInput.text.toString().trim()
             if (username.isEmpty()) {
                 showStatus("Type your MyAnimeList username first.")
             } else if (!yearIsValid()) {
@@ -47,8 +47,8 @@ class ImportActivity : AppCompatActivity() {
             }
         }
 
-        fileButton.setOnClickListener {
-            if (!yearIsValid()) {
+        fileButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+if (!yearIsValid()) {
                 showStatus("The year must be a number like 2026, or leave it empty.")
             } else {
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)

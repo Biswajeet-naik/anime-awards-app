@@ -84,10 +84,13 @@ class CategoriesActivity : AppCompatActivity() {
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
-        prevButton.setOnClickListener { moveYear(-1) }
-        nextButton.setOnClickListener { moveYear(1) }
+        prevButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+moveYear(-1) }
+        nextButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+moveYear(1) }
 
-        findViewById<View>(R.id.backButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+finish() }
     }
 
     override fun onResume() {

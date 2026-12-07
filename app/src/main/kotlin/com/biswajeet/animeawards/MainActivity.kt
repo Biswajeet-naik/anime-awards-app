@@ -67,29 +67,29 @@ class MainActivity : AppCompatActivity() {
         recycler.layoutManager = GridLayoutManager(this, 2)
         recycler.adapter = adapter
 
-        prevYearButton.setOnClickListener {
-            val i = options.indexOf(selectedYear)
+        prevYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+val i = options.indexOf(selectedYear)
             if (i > 0) {
                 selectedYear = options[i - 1]
                 refresh()
             }
         }
-        nextYearButton.setOnClickListener {
-            val i = options.indexOf(selectedYear)
+        nextYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+val i = options.indexOf(selectedYear)
             if (i < options.size - 1) {
                 selectedYear = options[i + 1]
                 refresh()
             }
         }
 
-        searchButton.setOnClickListener {
-            startActivity(Intent(this, SearchActivity::class.java))
+        searchButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+startActivity(Intent(this, SearchActivity::class.java))
         }
-        importButton.setOnClickListener {
-            startActivity(Intent(this, ImportActivity::class.java))
+        importButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+startActivity(Intent(this, ImportActivity::class.java))
         }
-        awardsButton.setOnClickListener {
-            startActivity(Intent(this, CategoriesActivity::class.java))
+        awardsButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+startActivity(Intent(this, CategoriesActivity::class.java))
         }
     }
 

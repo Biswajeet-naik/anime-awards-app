@@ -106,15 +106,15 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.layoutManager = grid
         recycler.adapter = adapter
 
-        findViewById<View>(R.id.backButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+finish() }
 
         btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-
-            if (player?.isPlaying == true) player?.pause() else player?.play()
+if (player?.isPlaying == true) player?.pause() else player?.play()
         }
         
         btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
- hidePlayerSheet() }
+hidePlayerSheet() }
 
         refresh()
     }
@@ -203,8 +203,7 @@ class CategoryDetailActivity : AppCompatActivity() {
             btn.background = ContextCompat.getDrawable(this, R.drawable.bg_brutalist_touch)
             
             btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-
-                dialog.dismiss()
+dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
                         Toast.makeText(this, "PINGING SERVER...", Toast.LENGTH_SHORT).show()
@@ -318,6 +317,7 @@ class CategoryDetailActivity : AppCompatActivity() {
             when (event.action) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                     true
                 }
                 android.view.MotionEvent.ACTION_MOVE -> {
