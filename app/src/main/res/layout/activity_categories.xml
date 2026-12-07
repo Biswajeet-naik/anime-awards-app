@@ -62,7 +62,7 @@
                             style="@style/Ed.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AWARDS"
+                            android:text="SYS.AWARDS"
                             android:textColor="@color/ed_ivory"
                             android:textSize="60sp" 
         android:fontFamily="sans-serif-condensed"
@@ -342,7 +342,7 @@
             android:layout_height="52dp"
             android:background="@drawable/bg_brutalist_touch"
             android:gravity="center"
-            android:text="←   MY ANIME"
+            android:text="[ DIR_LOCAL_DB ]"
             android:textColor="@color/ed_ivory" />
     </LinearLayout>
 </FrameLayout>
