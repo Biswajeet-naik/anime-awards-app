@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -38,22 +37,23 @@ class MainActivity : AppCompatActivity() {
         val searchButton: Button = findViewById(R.id.searchButton)
         val importButton: Button = findViewById(R.id.importButton)
         val awardsButton: Button = findViewById(R.id.awardsButton)
+        val bottomDock: View = findViewById(R.id.bottomDock)
+        
         prevYearButton = findViewById(R.id.mainPrevYear)
         nextYearButton = findViewById(R.id.mainNextYear)
         yearText = findViewById(R.id.mainYearText)
         countText = findViewById(R.id.mainCountText)
         emptyText = findViewById(R.id.emptyText)
 
-        // Keep the header below the status bar, and keep the last row
-        // of posters scrollable above the floating Awards pill.
-        val pillBaseMargin = (awardsButton.layoutParams as FrameLayout.LayoutParams).bottomMargin
+        // Keep the header below the status bar, and pad the dock behind the nav bar
         val listBasePadding = recycler.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             content.setPadding(0, bars.top, 0, 0)
-            val lp = awardsButton.layoutParams as FrameLayout.LayoutParams
-            lp.bottomMargin = pillBaseMargin + bars.bottom
-            awardsButton.layoutParams = lp
+            
+            // Pushes the background color of the dock down behind the system gesture bar
+            bottomDock.setPadding(0, 0, 0, bars.bottom)
+            
             recycler.setPadding(
                 recycler.paddingLeft,
                 recycler.paddingTop,
@@ -103,7 +103,6 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Remove ${anime.title}?")
             .setMessage("It will be removed from your whole list.")
             .setPositiveButton("Remove") { _, _ ->
-                // Remove from the FULL saved list, not just the filtered one
                 val all = Storage.getAnime(this).toMutableList()
                 all.removeAll { it.id == anime.id }
                 Storage.saveAnime(this, all)
@@ -114,7 +113,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
-        // Newest year first, so the arrow after "All" goes to the newest year
         val years = Storage.yearsAvailable(this).toList().sortedDescending()
         options = listOf(0) + years
         if (selectedYear !in options) selectedYear = 0

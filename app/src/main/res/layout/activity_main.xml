@@ -115,7 +115,7 @@
                 android:paddingStart="14dp"
                 android:paddingTop="12dp"
                 android:paddingEnd="14dp"
-                android:paddingBottom="112dp" />
+                android:paddingBottom="88dp" />
 
             <TextView
                 android:id="@+id/emptyText"
@@ -131,13 +131,29 @@
         </FrameLayout>
     </LinearLayout>
 
-    <Button
-        android:id="@+id/awardsButton"
-        style="@style/Ed.Pill"
-        android:layout_width="wrap_content"
+    <!-- Sharp Full-Width Brutalist Dock -->
+    <LinearLayout
+        android:id="@+id/bottomDock"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="20dp"
-        android:text="Awards →" />
+        android:layout_gravity="bottom"
+        android:background="@color/ed_charcoal"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ed_line" />
+
+        <Button
+            android:id="@+id/awardsButton"
+            style="@style/Ed.Action"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="AWARDS   →"
+            android:textColor="@color/ed_ivory" />
+    </LinearLayout>
 
 </FrameLayout>
