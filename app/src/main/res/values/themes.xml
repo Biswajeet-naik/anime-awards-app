@@ -9,6 +9,7 @@
         <item name="android:navigationBarColor">@color/night_bottom</item>
         <item name="android:textColorHint">#8E90B8</item>
         <item name="buttonStyle">@style/Widget.Glass.Button</item>
+        <item name="android:windowAnimationStyle">@style/BrutalistTransitions</item>
     </style>
 
     <style name="Widget.Glass.Button" parent="Widget.AppCompat.Button">
@@ -29,4 +30,12 @@
         <item name="android:minWidth">56dp</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
+
+    <style name="BrutalistTransitions" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/enter_forward</item>
+        <item name="android:activityOpenExitAnimation">@anim/exit_forward</item>
+        <item name="android:activityCloseEnterAnimation">@anim/enter_backward</item>
+        <item name="android:activityCloseExitAnimation">@anim/exit_backward</item>
+    </style>
+
 </resources>
