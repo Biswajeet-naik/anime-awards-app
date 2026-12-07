@@ -184,9 +184,9 @@ class CategoryDetailActivity : AppCompatActivity() {
                     "PLAY TRACK" -> {
                         Toast.makeText(this, "FETCHING ARCHIVE...", Toast.LENGTH_SHORT).show()
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
-                        AnimeThemesApi.fetchVideoUrl(anime.title, type) { url ->
+                        AnimeThemesApi.fetchVideoUrl(anime, type) { url, err ->
                             if (url != null) showPlayerSheet(url, anime.title)
-                            else Toast.makeText(this, "ERR: NO ARCHIVE ENTRY", Toast.LENGTH_SHORT).show()
+                            else Toast.makeText(this, err ?: "ERR: NO ARCHIVE ENTRY", Toast.LENGTH_LONG).show()
                         }
                     }
                     "REMOVE NOMINATION" -> {
@@ -219,10 +219,8 @@ class CategoryDetailActivity : AppCompatActivity() {
 
     private fun showPlayerSheet(url: String, trackName: String) {
         playerSheet.visibility = View.VISIBLE
-        // Start completely off-screen
         playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
         
-        // Mechanical slide-up animation
         playerSheet.animate()
             .translationY(0f)
             .setDuration(450)
