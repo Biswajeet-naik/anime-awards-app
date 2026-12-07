@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/detailRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -36,6 +37,82 @@
             android:gravity="center"
             android:text="←   AWARDS"
             android:textColor="@color/ed_ivory" />
+    </LinearLayout>
+
+    <!-- Brutalist Video Player Overlay -->
+    <LinearLayout
+        android:id="@+id/playerSheet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ed_charcoal"
+        android:orientation="vertical"
+        android:visibility="invisible"
+        android:clickable="true"
+        android:focusable="true">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/exoPlayerView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/ed_charcoal"
+            app:use_controller="false"
+            app:surface_type="texture_view" />
+        
+        <ProgressBar
+            android:id="@+id/playerProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:progressDrawable="@drawable/progress_ed"
+            android:max="1000" />
+            
+        <LinearLayout
+            android:id="@+id/playerControlsDock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:orientation="vertical">
+            
+            <TextView
+                android:id="@+id/playerTrackName"
+                style="@style/Ed.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="32sp"
+                android:lineSpacingMultiplier="0.95"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textColor="@color/ed_ivory" />
+                
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+                
+                <TextView
+                    android:id="@+id/btnPlayPause"
+                    style="@style/Ed.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_ed_border"
+                    android:text="II PAUSE"
+                    android:textColor="@color/ed_ivory" />
+                    
+                <TextView
+                    android:id="@+id/btnClosePlayer"
+                    style="@style/Ed.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_ed_border"
+                    android:text="↓ CLOSE"
+                    android:textColor="@color/ed_dim" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>
