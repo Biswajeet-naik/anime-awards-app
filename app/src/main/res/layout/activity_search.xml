@@ -136,7 +136,7 @@
             style="@style/Ed.Label"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="?android:attr/selectableItemBackground"
+            android:background="@drawable/bg_brutalist_touch"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"

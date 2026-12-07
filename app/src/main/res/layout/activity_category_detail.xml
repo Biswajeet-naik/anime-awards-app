@@ -34,7 +34,7 @@
             style="@style/Ed.Action"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="?android:attr/selectableItemBackground"
+            android:background="@drawable/bg_brutalist_touch"
             android:gravity="center"
             android:text="←   AWARDS"
             android:textColor="@color/ed_ivory" />

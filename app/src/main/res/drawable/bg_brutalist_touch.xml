@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Solid Ivory background instantly on press -->
+    <item android:state_pressed="true">
+        <shape><solid android:color="@color/ed_ivory" /></shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Text instantly inverts to Charcoal on press -->
+    <item android:color="@color/ed_charcoal" android:state_pressed="true" />
+    <item android:color="@color/ed_ivory" />
+</selector>

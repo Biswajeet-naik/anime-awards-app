@@ -163,7 +163,6 @@ class CategoryDetailActivity : AppCompatActivity() {
             }
         }
         adapter.notifyDataSetChanged()
-        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.animeChoiceList)?.scheduleLayoutAnimation()
     }
 
     private fun showOptions(anime: Anime) {
@@ -194,12 +193,12 @@ class CategoryDetailActivity : AppCompatActivity() {
         options.forEach { opt ->
             val btn = TextView(this)
             btn.text = opt
-            btn.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
+            btn.setTextColor(ContextCompat.getColorStateList(this, R.color.tc_brutalist_invert)!!)
             btn.textSize = 14f
             btn.typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
             btn.letterSpacing = 0.05f
             btn.setPadding(56, 48, 56, 48)
-            btn.background = ContextCompat.getDrawable(this, androidx.appcompat.R.drawable.abc_item_background_holo_dark)
+            btn.background = ContextCompat.getDrawable(this, R.drawable.bg_brutalist_touch)
             
             btn.setOnClickListener {
                 dialog.dismiss()

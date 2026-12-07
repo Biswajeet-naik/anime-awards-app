@@ -161,6 +161,5 @@ class CategoriesActivity : AppCompatActivity() {
 
         if (animate) adapter.playEntrance()
         adapter.notifyDataSetChanged()
-        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.categoryList)?.scheduleLayoutAnimation()
     }
 }
