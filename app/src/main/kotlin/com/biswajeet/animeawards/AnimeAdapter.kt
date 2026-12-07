@@ -33,7 +33,7 @@ class AnimeAdapter(
         holder.genres.text = anime.genres.joinToString(" • ")
         holder.action.text = actionLabel
         Glide.with(holder.poster).load(anime.coverUrl).into(holder.poster)
-        holder.action.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        holder.action.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 onAction(anime) }
     }
 

@@ -96,9 +96,9 @@ class NomineeAdapter(
                     title.setTextColor(ContextCompat.getColor(ctx, R.color.ed_ivory))
                     Glide.with(art).load(anime.coverUrl).into(art)
                     v.contentDescription = "Crowned winner: ${anime.title}"
-                    v.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    v.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 onAnime(anime) }
-                    remove.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    remove.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 onRemoveWinner() }
                 } else {
                     v.setBackgroundResource(R.drawable.bg_cat_empty)
@@ -166,7 +166,7 @@ onRemoveWinner() }
 
                 v.contentDescription =
                     if (isNominee) "${row.anime.title}, nominee" else row.anime.title
-                v.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                v.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 onAnime(row.anime) }
             }
         }

@@ -67,14 +67,14 @@ class MainActivity : AppCompatActivity() {
         recycler.layoutManager = GridLayoutManager(this, 2)
         recycler.adapter = adapter
 
-        prevYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        prevYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 val i = options.indexOf(selectedYear)
             if (i > 0) {
                 selectedYear = options[i - 1]
                 refresh()
             }
         }
-        nextYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        nextYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 val i = options.indexOf(selectedYear)
             if (i < options.size - 1) {
                 selectedYear = options[i + 1]
@@ -82,13 +82,13 @@ val i = options.indexOf(selectedYear)
             }
         }
 
-        searchButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        searchButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 startActivity(Intent(this, SearchActivity::class.java))
         }
-        importButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        importButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 startActivity(Intent(this, ImportActivity::class.java))
         }
-        awardsButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        awardsButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 startActivity(Intent(this, CategoriesActivity::class.java))
         }
     }

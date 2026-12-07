@@ -56,7 +56,7 @@ class SearchActivity : AppCompatActivity() {
             scheduleSearch(text?.toString()?.trim() ?: "")
         }
 
-        searchButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        searchButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 searchNow(input.text.toString().trim())
         }
         input.setOnEditorActionListener { _, actionId, _ ->
@@ -68,7 +68,7 @@ searchNow(input.text.toString().trim())
             }
         }
         
-        backBtn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        backBtn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 finish() }
     }
 

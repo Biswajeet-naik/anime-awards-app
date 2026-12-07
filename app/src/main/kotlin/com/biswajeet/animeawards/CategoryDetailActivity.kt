@@ -106,14 +106,14 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.layoutManager = grid
         recycler.adapter = adapter
 
-        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 finish() }
 
-        btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 if (player?.isPlaying == true) player?.pause() else player?.play()
         }
         
-        btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 hidePlayerSheet() }
 
         refresh()
@@ -202,7 +202,7 @@ hidePlayerSheet() }
             btn.setPadding(56, 48, 56, 48)
             btn.background = ContextCompat.getDrawable(this, R.drawable.bg_brutalist_touch)
             
-            btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+            btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
@@ -317,7 +317,7 @@ dialog.dismiss()
             when (event.action) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
-                    v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
                     true
                 }
                 android.view.MotionEvent.ACTION_MOVE -> {

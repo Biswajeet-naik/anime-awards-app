@@ -31,7 +31,7 @@ class PosterGridAdapter(
         holder.title.text = anime.title
         holder.genres.text = anime.genres.joinToString(" • ")
         Glide.with(holder.poster).load(anime.coverUrl).into(holder.poster)
-        holder.remove.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        holder.remove.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 onRemove(anime) }
     }
 

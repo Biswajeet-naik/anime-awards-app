@@ -85,7 +85,7 @@ class CategoryAdapter(
             holder.winnerPoster.contentDescription = null
         }
 
-        holder.itemView.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        holder.itemView.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 onClick(row.name) }
 
         // Small press feedback: the row dips slightly while your finger is down.
