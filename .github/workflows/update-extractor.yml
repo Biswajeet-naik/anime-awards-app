@@ -1,0 +1,58 @@
+name: Auto-Update NewPipeExtractor
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check latest NewPipeExtractor release
+        id: check
+        run: |
+          LATEST=$(curl -sS https://api.github.com/repos/TeamNewPipe/NewPipeExtractor/releases/latest | jq -r '.tag_name')
+          CURRENT=$(grep -oP 'NewPipeExtractor:\K[^"]+' app/build.gradle.kts)
+          echo "Latest: $LATEST | Current: $CURRENT"
+          if [ -n "$LATEST" ] && [ "$LATEST" != "null" ] && [ "$LATEST" != "$CURRENT" ]; then
+            sed -i "s|NewPipeExtractor:$CURRENT|NewPipeExtractor:$LATEST|g" app/build.gradle.kts
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+            echo "version=$LATEST" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.updated == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Verify Gradle build with new extractor
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Commit updated version
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app/build.gradle.kts
+          git commit -m "chore: bump NewPipeExtractor to ${{ steps.check.outputs.version }}"
+          git push
+
+      - name: Upload updated APK
+        if: steps.check.outputs.updated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-${{ steps.check.outputs.version }}
+          path: app/build/outputs/apk/debug/*.apk

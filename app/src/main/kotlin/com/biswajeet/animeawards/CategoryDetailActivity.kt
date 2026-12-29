@@ -25,6 +25,11 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.source.MergingMediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.PlayerView
 
 class CategoryDetailActivity : AppCompatActivity() {
@@ -212,10 +217,10 @@ hidePlayerSheet() }
 dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
-                        Toast.makeText(this, "PINGING SERVER...", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "EXTRACTING STREAM...", Toast.LENGTH_SHORT).show()
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
-                        AnimeThemesApi.fetchVideoUrl(anime, type) { url, err ->
-                            if (url != null) showPlayerSheet(url, anime.title)
+                        YouTubeStreamApi.fetchThemeStream(anime, type) { stream, err ->
+                            if (stream != null) showPlayerSheet(stream.videoUrl, stream.audioUrl, stream.title)
                             else showDiagnosticReport(err ?: "UNKNOWN ERROR")
                         }
                     }
@@ -290,7 +295,8 @@ dialog.dismiss()
         errDialog.show()
     }
 
-    private fun showPlayerSheet(url: String, trackName: String) {
+    @OptIn(UnstableApi::class)
+    private fun showPlayerSheet(videoUrl: String, audioUrl: String?, trackName: String) {
         playerSheet.visibility = View.VISIBLE
         playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
         
@@ -312,8 +318,14 @@ dialog.dismiss()
             })
         }
         
-        val mediaItem = MediaItem.fromUri(url)
-        player?.setMediaItem(mediaItem)
+        if (audioUrl != null) {
+            val dataSourceFactory = DefaultHttpDataSource.Factory()
+            val videoSource = ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(videoUrl))
+            val audioSource = ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(audioUrl))
+            player?.setMediaSource(MergingMediaSource(videoSource, audioSource))
+        } else {
+            player?.setMediaItem(MediaItem.fromUri(videoUrl))
+        }
         player?.prepare()
         player?.play()
         handler.post(updateProgressAction)

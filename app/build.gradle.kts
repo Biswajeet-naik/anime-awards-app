@@ -35,6 +35,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -55,4 +56,11 @@ dependencies {
 dependencies {
     implementation("androidx.media3:media3-exoplayer:1.2.0")
     implementation("androidx.media3:media3-ui:1.2.0")
+}
+
+// NewPipeExtractor for direct in-app YouTube OP/ED streaming into ExoPlayer
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")
+    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.2")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
