@@ -40,7 +40,18 @@
             android:textColor="@color/ed_ivory" />
     </LinearLayout>
 
-    <!-- Brutalist Hardware MP3-Deck Player -->
+    <!-- 92% Matte-Black Scrim to kill distracting posters in portrait -->
+    <View
+        android:id="@+id/playerScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#EB000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="12dp" />
+
+    <!-- Brutalist Hardware MP3-Deck & Fullscreen Cinema Player -->
     <LinearLayout
         android:id="@+id/playerSheet"
         android:layout_width="match_parent"
@@ -54,158 +65,360 @@
         android:elevation="16dp">
 
         <View
+            android:id="@+id/playerTopLine"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/ed_line" />
 
-        <!-- Exact 16:9 video frame (height locked in code) -->
-        <androidx.media3.ui.PlayerView
-            android:id="@+id/exoPlayerView"
+        <!-- Video Frame (16:9 in Portrait, match_parent in Landscape Fullscreen) -->
+        <FrameLayout
+            android:id="@+id/videoContainer"
             android:layout_width="match_parent"
             android:layout_height="220dp"
-            android:background="#000000"
-            app:resize_mode="fit"
-            app:use_controller="false"
-            app:surface_type="texture_view" />
+            android:background="#000000">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/ed_line" />
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/exoPlayerView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#000000"
+                app:resize_mode="fit"
+                app:use_controller="false"
+                app:surface_type="texture_view" />
 
-        <!-- Track title + live timecode + scrubbable progress -->
+            <!-- Minimal Brutalist Fullscreen HUD (Landscape Only, auto-hides) -->
+            <FrameLayout
+                android:id="@+id/landscapeHud"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#44000000"
+                android:visibility="gone">
+
+                <!-- Top-left clean title + timecode -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="104dp"
+                    android:paddingTop="16dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/fsTrackName"
+                        style="@style/Ed.Display"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="18sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textColor="@color/ed_ivory" />
+
+                    <TextView
+                        android:id="@+id/fsTimeText"
+                        style="@style/Ed.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="00:00 / 00:00"
+                        android:textSize="11sp"
+                        android:textColor="@color/gold" />
+                </LinearLayout>
+
+                <!-- Bottom scrub bar (left of vertical dock) -->
+                <SeekBar
+                    android:id="@+id/fsProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="100dp"
+                    android:layout_marginBottom="16dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:max="1000"
+                    android:progressTint="@color/gold"
+                    android:thumbTint="@color/gold"
+                    android:progressBackgroundTint="@color/ed_line" />
+
+                <!-- Right-edge Vertical Cinema Monitor Dock -->
+                <LinearLayout
+                    android:layout_width="86dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end"
+                    android:orientation="horizontal"
+                    android:background="#E6121212">
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/ed_line" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/fsBtnExit"
+                            style="@style/Ed.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="✕\nEXIT"
+                            android:textSize="11sp"
+                            android:textColor="@color/ed_dim" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/ed_line" />
+
+                        <TextView
+                            android:id="@+id/fsBtnForward"
+                            style="@style/Ed.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="+10S »"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/ed_ivory" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/ed_line" />
+
+                        <TextView
+                            android:id="@+id/fsBtnRewind"
+                            style="@style/Ed.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="« -10S"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/ed_ivory" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/ed_line" />
+
+                        <TextView
+                            android:id="@+id/fsBtnPlayPause"
+                            style="@style/Ed.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1.6"
+                            android:gravity="center"
+                            android:background="@color/gold"
+                            android:foreground="?android:attr/selectableItemBackground"
+                            android:text="II\nPAUSE"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.06"
+                            android:textColor="@color/ed_charcoal" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </FrameLayout>
+
+        <!-- Portrait Hardware Deck (hidden in Landscape Fullscreen) -->
         <LinearLayout
-            android:id="@+id/playerControlsDock"
+            android:id="@+id/portraitDeck"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="10dp"
             android:orientation="vertical">
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <!-- Track title + live timecode + scrubbable progress -->
             <LinearLayout
+                android:id="@+id/playerControlsDock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="10dp"
+                android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/playerTrackName"
-                    style="@style/Ed.Display"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="20sp"
-                    android:lineSpacingMultiplier="0.95"
-                    android:maxLines="2"
-                    android:ellipsize="end"
-                    android:textColor="@color/ed_ivory" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
-                <TextView
-                    android:id="@+id/playerTimeText"
-                    style="@style/Ed.Label"
-                    android:layout_width="wrap_content"
+                    <TextView
+                        android:id="@+id/playerTrackName"
+                        style="@style/Ed.Display"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textSize="20sp"
+                        android:lineSpacingMultiplier="0.95"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:textColor="@color/ed_ivory" />
+
+                    <TextView
+                        android:id="@+id/playerTimeText"
+                        style="@style/Ed.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="00:00 / 00:00"
+                        android:textSize="11sp"
+                        android:textColor="@color/ed_dim" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/playerProgress"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="00:00 / 00:00"
-                    android:textSize="11sp"
-                    android:textColor="@color/ed_dim" />
+                    android:layout_marginTop="10dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:max="1000"
+                    android:progressTint="@color/gold"
+                    android:thumbTint="@color/gold"
+                    android:progressBackgroundTint="@color/ed_line" />
             </LinearLayout>
 
-            <SeekBar
-                android:id="@+id/playerProgress"
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:max="1000"
-                android:progressTint="@color/gold"
-                android:thumbTint="@color/gold"
-                android:progressBackgroundTint="@color/ed_line" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/ed_line" />
-
-        <!-- Connected Blocky Deck Row: REWIND | HUGE ACCENT PLAY | FORWARD -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="76dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btnRewind"
-                style="@style/Ed.Label"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:background="@drawable/bg_brutalist_touch"
-                android:text="« -10S"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="@color/ed_ivory" />
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
+                android:layout_height="1dp"
                 android:background="@color/ed_line" />
 
-            <TextView
-                android:id="@+id/btnPlayPause"
-                style="@style/Ed.Label"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1.8"
-                android:gravity="center"
-                android:background="@color/gold"
-                android:foreground="?android:attr/selectableItemBackground"
-                android:text="II PAUSE"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08"
-                android:textColor="@color/ed_charcoal" />
+            <!-- Asymmetric 2-Row Connected Hardware Grid + Vertical Gold Play/Pause Slab -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="129dp"
+                android:orientation="horizontal">
 
-            <View
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="@color/ed_line" />
+                <!-- Left 2x2 Connected Controls -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1.65"
+                    android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/btnForward"
-                style="@style/Ed.Label"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:background="@drawable/bg_brutalist_touch"
-                android:text="+10S »"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="@color/ed_ivory" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnRewind"
+                            style="@style/Ed.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="« -10S"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/ed_ivory" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/ed_line" />
+
+                        <TextView
+                            android:id="@+id/btnForward"
+                            style="@style/Ed.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="+10S »"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/ed_ivory" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/ed_line" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnFullscreen"
+                            style="@style/Ed.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="⛶ FULL"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.06"
+                            android:textColor="@color/ed_ivory" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/ed_line" />
+
+                        <TextView
+                            android:id="@+id/btnClosePlayer"
+                            style="@style/Ed.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:background="@drawable/bg_brutalist_touch"
+                            android:text="↓ CLOSE"
+                            android:textSize="13sp"
+                            android:letterSpacing="0.06"
+                            android:textColor="@color/ed_dim" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/ed_line" />
+
+                <!-- Right Full-Height Vertical Gold Play/Pause Slab -->
+                <TextView
+                    android:id="@+id/btnPlayPause"
+                    style="@style/Ed.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:background="@color/gold"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:text="II\nPAUSE"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:lineSpacingExtra="4dp"
+                    android:letterSpacing="0.08"
+                    android:textColor="@color/ed_charcoal" />
+            </LinearLayout>
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/ed_line" />
-
-        <!-- Full-width flush Close Bar -->
-        <TextView
-            android:id="@+id/btnClosePlayer"
-            style="@style/Ed.Label"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:gravity="center"
-            android:background="@drawable/bg_brutalist_touch"
-            android:text="↓   CLOSE PLAYER"
-            android:textSize="12sp"
-            android:letterSpacing="0.12"
-            android:textColor="@color/ed_dim" />
     </LinearLayout>
 
 </FrameLayout>

@@ -6,6 +6,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.content.pm.ActivityInfo
+import android.widget.FrameLayout
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -43,7 +47,11 @@ class CategoryDetailActivity : AppCompatActivity() {
     private val items = mutableListOf<CatItem>()
     private var genre: String? = null
 
+    private lateinit var playerScrim: View
     private lateinit var playerSheet: LinearLayout
+    private lateinit var playerTopLine: View
+    private lateinit var videoContainer: FrameLayout
+    private lateinit var portraitDeck: LinearLayout
     private lateinit var exoPlayerView: PlayerView
     private lateinit var playerProgress: SeekBar
     private lateinit var playerTrackName: TextView
@@ -51,8 +59,25 @@ class CategoryDetailActivity : AppCompatActivity() {
     private lateinit var btnRewind: TextView
     private lateinit var btnPlayPause: TextView
     private lateinit var btnForward: TextView
+    private lateinit var btnFullscreen: TextView
     private lateinit var btnClosePlayer: TextView
+
+    private lateinit var landscapeHud: FrameLayout
+    private lateinit var fsTrackName: TextView
+    private lateinit var fsTimeText: TextView
+    private lateinit var fsProgress: SeekBar
+    private lateinit var fsBtnRewind: TextView
+    private lateinit var fsBtnPlayPause: TextView
+    private lateinit var fsBtnForward: TextView
+    private lateinit var fsBtnExit: TextView
+
     private var isSeeking = false
+    private var isFullscreen = false
+    private var portraitVideoHeight = 220
+    private var savedBottomInset = 0
+    private val hideHudAction = Runnable {
+        if (isFullscreen) landscapeHud.visibility = View.GONE
+    }
     
     private var player: ExoPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -77,7 +102,11 @@ class CategoryDetailActivity : AppCompatActivity() {
         val bottomDock: View = findViewById(R.id.bottomDock)
         val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
         
+        playerScrim = findViewById(R.id.playerScrim)
         playerSheet = findViewById(R.id.playerSheet)
+        playerTopLine = findViewById(R.id.playerTopLine)
+        videoContainer = findViewById(R.id.videoContainer)
+        portraitDeck = findViewById(R.id.portraitDeck)
         exoPlayerView = findViewById(R.id.exoPlayerView)
         playerProgress = findViewById(R.id.playerProgress)
         playerTrackName = findViewById(R.id.playerTrackName)
@@ -85,12 +114,24 @@ class CategoryDetailActivity : AppCompatActivity() {
         btnRewind = findViewById(R.id.btnRewind)
         btnPlayPause = findViewById(R.id.btnPlayPause)
         btnForward = findViewById(R.id.btnForward)
+        btnFullscreen = findViewById(R.id.btnFullscreen)
         btnClosePlayer = findViewById(R.id.btnClosePlayer)
 
-        // Lock player frame to exact 16:9 so there is zero vertical letterboxing
-        val vp = exoPlayerView.layoutParams
-        vp.height = (resources.displayMetrics.widthPixels * 9) / 16
-        exoPlayerView.layoutParams = vp
+        landscapeHud = findViewById(R.id.landscapeHud)
+        fsTrackName = findViewById(R.id.fsTrackName)
+        fsTimeText = findViewById(R.id.fsTimeText)
+        fsProgress = findViewById(R.id.fsProgress)
+        fsBtnRewind = findViewById(R.id.fsBtnRewind)
+        fsBtnPlayPause = findViewById(R.id.fsBtnPlayPause)
+        fsBtnForward = findViewById(R.id.fsBtnForward)
+        fsBtnExit = findViewById(R.id.fsBtnExit)
+
+        // Lock portrait video frame to exact 16:9 using the shorter screen edge
+        val shortEdge = minOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
+        portraitVideoHeight = (shortEdge * 9) / 16
+        val vp = videoContainer.layoutParams
+        vp.height = portraitVideoHeight
+        videoContainer.layoutParams = vp
 
         category = intent.getStringExtra("category") ?: "Award"
         year = intent.getIntExtra("year", Storage.currentYear())
@@ -107,9 +148,15 @@ class CategoryDetailActivity : AppCompatActivity() {
         val listBasePadding = recycler.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            root.setPadding(0, bars.top, 0, 0)
-            bottomDock.setPadding(0, 0, 0, bars.bottom)
-            playerSheet.setPadding(0, 0, 0, bars.bottom)
+            savedBottomInset = bars.bottom
+            if (isFullscreen) {
+                root.setPadding(0, 0, 0, 0)
+                playerSheet.setPadding(0, 0, 0, 0)
+            } else {
+                root.setPadding(0, bars.top, 0, 0)
+                bottomDock.setPadding(0, 0, 0, bars.bottom)
+                playerSheet.setPadding(0, 0, 0, bars.bottom)
+            }
             recycler.setPadding(
                 recycler.paddingLeft,
                 recycler.paddingTop,
@@ -173,6 +220,80 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
                 isSeeking = false
             }
         })
+
+        fsProgress.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                isSeeking = true
+                handler.removeCallbacks(hideHudAction)
+            }
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    val dur = player?.duration ?: 0L
+                    if (dur > 0) {
+                        val target = (dur * progress) / 1000L
+                        val t = "${formatTime(target)} / ${formatTime(dur)}"
+                        playerTimeText.text = t
+                        fsTimeText.text = t
+                    }
+                }
+            }
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                val dur = player?.duration ?: 0L
+                if (dur > 0 && seekBar != null) {
+                    player?.seekTo((dur * seekBar.progress) / 1000L)
+                }
+                isSeeking = false
+                scheduleHudHide()
+            }
+        })
+
+        playerScrim.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            hidePlayerSheet()
+        }
+
+        btnFullscreen.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            enterFullscreen()
+        }
+
+        fsBtnExit.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            exitFullscreen()
+        }
+
+        fsBtnPlayPause.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            if (player?.isPlaying == true) player?.pause() else player?.play()
+            scheduleHudHide()
+        }
+
+        fsBtnRewind.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            player?.let { p -> p.seekTo((p.currentPosition - 10_000L).coerceAtLeast(0L)) }
+            scheduleHudHide()
+        }
+
+        fsBtnForward.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            player?.let { p ->
+                val maxPos = if (p.duration > 0) p.duration else Long.MAX_VALUE
+                p.seekTo((p.currentPosition + 10_000L).coerceAtMost(maxPos))
+            }
+            scheduleHudHide()
+        }
+
+        videoContainer.setOnClickListener {
+            if (isFullscreen) {
+                if (landscapeHud.visibility == View.VISIBLE) {
+                    landscapeHud.visibility = View.GONE
+                    handler.removeCallbacks(hideHudAction)
+                } else {
+                    landscapeHud.visibility = View.VISIBLE
+                    scheduleHudHide()
+                }
+            }
+        }
 
         refresh()
     }
@@ -268,7 +389,7 @@ dialog.dismiss()
                         Toast.makeText(this, "EXTRACTING STREAM...", Toast.LENGTH_SHORT).show()
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
                         YouTubeStreamApi.fetchThemeStream(anime, type) { stream, err ->
-                            if (stream != null) showPlayerSheet(stream.videoUrl, stream.audioUrl, stream.title)
+                            if (stream != null) showPlayerSheet(stream.videoUrl, stream.audioUrl, cleanTrackTitle(stream.title, anime.title))
                             else showDiagnosticReport(err ?: "UNKNOWN ERROR")
                         }
                     }
@@ -345,16 +466,22 @@ dialog.dismiss()
 
     @OptIn(UnstableApi::class)
     private fun showPlayerSheet(videoUrl: String, audioUrl: String?, trackName: String) {
+        playerScrim.visibility = View.VISIBLE
+        playerScrim.alpha = 0f
+        playerScrim.animate().alpha(1f).setDuration(300).start()
+
         playerSheet.visibility = View.VISIBLE
         playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
         
         playerSheet.animate()
             .translationY(0f)
-            .setDuration(450)
+            .setDuration(400)
             .setInterpolator(FastOutSlowInInterpolator())
             .start()
 
-        playerTrackName.text = trackName.uppercase()
+        val upperTitle = trackName.uppercase()
+        playerTrackName.text = upperTitle
+        fsTrackName.text = upperTitle
         
         if (player == null) {
             val loadControl = DefaultLoadControl.Builder()
@@ -366,16 +493,10 @@ dialog.dismiss()
             exoPlayerView.player = player
             player?.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (player?.playbackState != Player.STATE_BUFFERING) {
-                        btnPlayPause.text = if (isPlaying) "II PAUSE" else "► PLAY"
-                    }
+                    updatePlayPauseLabel()
                 }
                 override fun onPlaybackStateChanged(state: Int) {
-                    btnPlayPause.text = when {
-                        state == Player.STATE_BUFFERING -> "BUFFERING..."
-                        player?.isPlaying == true -> "II PAUSE"
-                        else -> "► PLAY"
-                    }
+                    updatePlayPauseLabel()
                 }
             })
         }
@@ -400,6 +521,7 @@ dialog.dismiss()
 
         var startY = 0f
         playerSheet.setOnTouchListener { v, event ->
+            if (isFullscreen) return@setOnTouchListener false
             when (event.action) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
@@ -426,17 +548,105 @@ dialog.dismiss()
     }
 
     private fun hidePlayerSheet() {
+        if (isFullscreen) exitFullscreen()
         player?.pause()
+        playerScrim.animate()
+            .alpha(0f)
+            .setDuration(250)
+            .withEndAction { playerScrim.visibility = View.GONE }
+            .start()
+        val slideOut = playerSheet.height.toFloat().coerceAtLeast(800f)
         playerSheet.animate()
-            .translationY(playerSheet.height.toFloat())
-            .setDuration(350)
+            .translationY(slideOut)
+            .setDuration(320)
             .setInterpolator(FastOutSlowInInterpolator())
-            .withEndAction { 
-                playerSheet.visibility = View.INVISIBLE 
+            .withEndAction {
+                playerSheet.visibility = View.INVISIBLE
                 player?.stop()
                 handler.removeCallbacks(updateProgressAction)
+                handler.removeCallbacks(hideHudAction)
             }
             .start()
+    }
+
+    private fun updatePlayPauseLabel() {
+        val label = when {
+            player?.playbackState == Player.STATE_BUFFERING -> "•••
+LOAD"
+            player?.isPlaying == true -> "II
+PAUSE"
+            else -> "►
+PLAY"
+        }
+        btnPlayPause.text = label
+        fsBtnPlayPause.text = label
+    }
+
+    private fun enterFullscreen() {
+        isFullscreen = true
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+
+        findViewById<View>(R.id.detailRoot).setPadding(0, 0, 0, 0)
+        playerSheet.setPadding(0, 0, 0, 0)
+        playerTopLine.visibility = View.GONE
+        portraitDeck.visibility = View.GONE
+
+        val sp = playerSheet.layoutParams
+        sp.height = ViewGroup.LayoutParams.MATCH_PARENT
+        playerSheet.layoutParams = sp
+
+        val vp = videoContainer.layoutParams
+        vp.height = ViewGroup.LayoutParams.MATCH_PARENT
+        videoContainer.layoutParams = vp
+
+        landscapeHud.visibility = View.VISIBLE
+        scheduleHudHide()
+    }
+
+    private fun exitFullscreen() {
+        isFullscreen = false
+        handler.removeCallbacks(hideHudAction)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.show(WindowInsetsCompat.Type.systemBars())
+
+        landscapeHud.visibility = View.GONE
+        playerTopLine.visibility = View.VISIBLE
+        portraitDeck.visibility = View.VISIBLE
+        playerSheet.setPadding(0, 0, 0, savedBottomInset)
+
+        val sp = playerSheet.layoutParams
+        sp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        playerSheet.layoutParams = sp
+
+        val vp = videoContainer.layoutParams
+        vp.height = portraitVideoHeight
+        videoContainer.layoutParams = vp
+    }
+
+    private fun scheduleHudHide() {
+        handler.removeCallbacks(hideHudAction)
+        handler.postDelayed(hideHudAction, 2500L)
+    }
+
+    private fun cleanTrackTitle(raw: String, fallback: String): String {
+        val cleaned = raw
+            .replace(Regex("[「『【\[(][^」』】\])]*?(4k|24fps|60fps|hd|uhd|creditless|ncop|nced|official|audio|mv|sub|dub|eng|jp)[^」』】\])]*?[」』】\])]?", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\s{2,}"), " ")
+            .trim(' ', '-', '|', '/', ':')
+        return if (cleaned.length >= 3) cleaned else fallback
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        when {
+            isFullscreen -> exitFullscreen()
+            playerSheet.visibility == View.VISIBLE -> hidePlayerSheet()
+            else -> super.onBackPressed()
+        }
     }
 
     private fun updateProgress() {
@@ -445,11 +655,16 @@ dialog.dismiss()
             val dur = it.duration
             if (dur > 0) {
                 if (!isSeeking) {
-                    playerProgress.progress = ((pos * 1000) / dur).toInt()
-                    playerTimeText.text = "${formatTime(pos)} / ${formatTime(dur)}"
+                    val prog = ((pos * 1000) / dur).toInt()
+                    val t = "${formatTime(pos)} / ${formatTime(dur)}"
+                    playerProgress.progress = prog
+                    fsProgress.progress = prog
+                    playerTimeText.text = t
+                    fsTimeText.text = t
                 }
             } else {
                 playerTimeText.text = "LOADING..."
+                fsTimeText.text = "LOADING..."
             }
         }
     }
