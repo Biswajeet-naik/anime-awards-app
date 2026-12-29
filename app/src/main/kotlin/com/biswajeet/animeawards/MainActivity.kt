@@ -52,8 +52,6 @@ class MainActivity : AppCompatActivity() {
         yearText = findViewById(R.id.mainYearText)
         countText = findViewById(R.id.mainCountText)
         emptyText = findViewById(R.id.emptyText)
-        yearText.fontFeatureSettings = "tnum"
-        countText.fontFeatureSettings = "tnum"
 
         // Keep the header below the status bar, and pad the dock behind the nav bar
         val listBasePadding = recycler.paddingBottom

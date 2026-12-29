@@ -71,7 +71,6 @@
 
                         <TextView
                             android:id="@+id/yearText"
-                            android:fontFeatureSettings="tnum"
                             style="@style/Ed.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -183,7 +182,6 @@
 
                         <TextView
                             android:id="@+id/countText"
-                            android:fontFeatureSettings="tnum"
                             style="@style/Ed.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -223,7 +221,6 @@
 
                             <TextView
                                 android:id="@+id/winnersText"
-                            android:fontFeatureSettings="tnum"
                                 style="@style/Ed.Display"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -254,7 +251,6 @@
 
                             <TextView
                                 android:id="@+id/nominationsText"
-                            android:fontFeatureSettings="tnum"
                                 style="@style/Ed.Display"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -303,7 +299,6 @@
 
                 <TextView
                     android:id="@+id/categoriesRange"
-                            android:fontFeatureSettings="tnum"
                     style="@style/Ed.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />

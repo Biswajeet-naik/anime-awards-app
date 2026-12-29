@@ -56,7 +56,6 @@ class CategoryAdapter(
         val muted = ContextCompat.getColor(context, R.color.ed_muted)
         val dim = ContextCompat.getColor(context, R.color.ed_dim)
 
-        holder.number.fontFeatureSettings = "tnum"
         holder.number.text = String.format("%02d", position + 1)
         holder.name.text = row.name
 

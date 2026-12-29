@@ -83,7 +83,6 @@ class NomineeAdapter(
             is CatItem.Header -> {
                 v.findViewById<TextView>(R.id.catKicker).text = "Awards / ${item.year}"
                 val number = v.findViewById<TextView>(R.id.catNumber)
-                number.fontFeatureSettings = "tnum"
                 if (item.number > 0) {
                     number.visibility = View.VISIBLE
                     number.text = "%02d".format(item.number)
@@ -94,9 +93,6 @@ class NomineeAdapter(
                 val metaYear = v.findViewById<TextView>(R.id.metaYear)
                 val metaNominees = v.findViewById<TextView>(R.id.metaNominees)
                 val metaAnime = v.findViewById<TextView>(R.id.metaAnime)
-                metaYear.fontFeatureSettings = "tnum"
-                metaNominees.fontFeatureSettings = "tnum"
-                metaAnime.fontFeatureSettings = "tnum"
                 metaYear.text = "Year: ${item.year}"
                 metaNominees.text = "Nominees: %02d".format(item.nominees)
                 metaAnime.text = "Anime: %02d".format(item.total)
@@ -158,7 +154,6 @@ class NomineeAdapter(
                 label.letterSpacing = 0.16f
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 count.visibility = View.VISIBLE
-                count.fontFeatureSettings = "tnum"
                 count.text = "%02d".format(item.count)
                 v.findViewById<View>(R.id.secLine).visibility = View.VISIBLE
             }
@@ -187,7 +182,6 @@ class NomineeAdapter(
                 )
                 mark.visibility = if (isNominee) View.VISIBLE else View.GONE
 
-                label.fontFeatureSettings = "tnum"
                 label.text = if (isNominee) "[ Nominee %02d ]".format(item.index) else row.label
                 label.setTextColor(
                     ContextCompat.getColor(
