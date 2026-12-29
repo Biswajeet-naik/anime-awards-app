@@ -79,7 +79,12 @@ class CategoryDetailActivity : AppCompatActivity() {
         number = intent.getIntExtra("number", -1)
         genre = Storage.GENRE_CATEGORIES[category]
 
-        allAnime = Storage.getAnimeForYear(this, year)
+        val yearAnime = Storage.getAnimeForYear(this, year)
+        allAnime = if (genre != null) {
+            yearAnime.filter { a -> a.genres.any { it.equals(genre, ignoreCase = true) } }
+        } else {
+            yearAnime
+        }
 
         val listBasePadding = recycler.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
@@ -125,8 +130,9 @@ hidePlayerSheet() }
     }
 
     private fun refresh() {
-        val nominees = Storage.getNominees(this, category, year)
-        val winner = Storage.getWinner(this, category, year)
+        val eligibleIds = allAnime.map { it.id }.toSet()
+        val nominees = Storage.getNominees(this, category, year).filter { it in eligibleIds }
+        val winner = Storage.getWinner(this, category, year)?.takeIf { it.id in eligibleIds }
         val g = genre
 
         fun rank(anime: Anime): Int = when {
@@ -143,7 +149,7 @@ hidePlayerSheet() }
         items.add(CatItem.Winner(winner))
 
         val hint = when {
-            allAnime.isEmpty() -> "No anime from $year in your list yet."
+            allAnime.isEmpty() -> if (g != null) "No $g anime from $year in your list yet." else "No anime from $year in your list yet."
             g != null -> "Tap an anime from $year to nominate it or pick the winner."
             else -> "Tap an anime from $year to nominate it or pick the winner."
         }
@@ -157,7 +163,7 @@ hidePlayerSheet() }
 
         val rest = sorted.filter { rank(it) >= 2 }
         if (rest.isNotEmpty()) {
-            items.add(CatItem.Section("All anime from $year", rest.size))
+            items.add(CatItem.Section(if (g != null) "$g anime from $year" else "All anime from $year", rest.size))
             rest.forEach { anime ->
                 val r = rank(anime)
                 val label = if (r == 2) (g ?: "") else ""
