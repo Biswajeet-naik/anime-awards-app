@@ -103,12 +103,12 @@ class CategoryAdapter(
             val v = holder.itemView
             v.animate().cancel()
             v.alpha = 0f
-            v.translationY = 18f * context.resources.displayMetrics.density
+            v.translationY = 24f * context.resources.displayMetrics.density
             v.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(position.coerceAtMost(8) * 24L)
-                .setDuration(220)
+                .setStartDelay(position.coerceAtMost(9) * 35L)
+                .setDuration(260)
                 .setInterpolator(DecelerateInterpolator(1.6f))
                 .start()
         }

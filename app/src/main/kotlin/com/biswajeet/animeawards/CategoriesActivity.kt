@@ -81,8 +81,6 @@ class CategoriesActivity : AppCompatActivity() {
             intent.putExtra("year", year)
             intent.putExtra("number", Storage.CATEGORIES.indexOf(categoryName) + 1)
             startActivity(intent)
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.setItemViewCacheSize(16)
@@ -191,9 +189,4 @@ class CategoriesActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
     }
 
-    override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
-    }
 }

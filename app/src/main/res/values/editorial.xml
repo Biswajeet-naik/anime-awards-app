@@ -2,7 +2,7 @@
 <resources>
     <color name="ed_charcoal">#111114</color>
     <color name="ed_ivory">#F0EDE5</color>
-    <color name="ed_lavender">#C6ADFA</color>
+    <color name="ed_lavender">#FF4D00</color>
     <color name="ed_line">#34343B</color>
     <color name="ed_muted">#8D8A96</color>
     <color name="ed_dim">#605D6B</color>

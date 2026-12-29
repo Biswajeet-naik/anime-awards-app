@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@color/ed_charcoal"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
 
+    <!-- Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -11,49 +14,180 @@
         android:padding="16dp">
 
         <TextView
+            style="@style/Ed.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Import from AniList"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:text="SYNC / ANILIST ARCHIVE"
+            android:textColor="@color/te_orange" />
 
         <TextView
+            style="@style/Ed.Display"
             android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="IMPORT\nLIBRARY"
+            android:textColor="@color/ed_ivory"
+            android:textSize="52sp"
+            android:lineSpacingExtra="-8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Imports your Completed anime directly from AniList. Your profile must be public." />
+            android:text="Imports your Completed anime directly from a public AniList profile."
+            android:textColor="@color/ed_muted"
+            android:textSize="13sp" />
+    </LinearLayout>
 
-        <EditText
-            android:id="@+id/usernameInput"
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Form Body -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="AniList username"
-            android:inputType="text"
-            android:maxLines="1" />
+            android:orientation="vertical">
 
-        <EditText
-            android:id="@+id/yearInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Year finished (empty = all years)"
-            android:inputType="number"
-            android:maxLength="4"
-            android:maxLines="1" />
+            <TextView
+                style="@style/Ed.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="8dp"
+                android:text="ANILIST USERNAME"
+                android:textColor="@color/ed_dim" />
 
-        <Button
-            android:id="@+id/importGoButton"
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <EditText
+                android:id="@+id/usernameInput"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@null"
+                android:hint="ENTER USERNAME..."
+                android:textColorHint="@color/ed_muted"
+                android:textColor="@color/ed_ivory"
+                android:fontFamily="sans-serif-condensed"
+                android:textSize="16sp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:inputType="text"
+                android:maxLines="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <TextView
+                style="@style/Ed.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="8dp"
+                android:text="YEAR FINISHED"
+                android:textColor="@color/ed_dim" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <EditText
+                android:id="@+id/yearInput"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@null"
+                android:hint="2026 (EMPTY = ALL YEARS)"
+                android:textColorHint="@color/ed_muted"
+                android:textColor="@color/ed_ivory"
+                android:fontFamily="sans-serif-condensed"
+                android:fontFeatureSettings="tnum"
+                android:textSize="16sp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:inputType="number"
+                android:maxLength="4"
+                android:maxLines="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <!-- Sharp TE-Orange Action Pad (AppCompatButton prevents Material pill/tint override) -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/importGoButton"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_te_orange_pad"
+                android:stateListAnimator="@null"
+                android:fontFamily="sans-serif-condensed"
+                android:text="IMPORT FROM ANILIST"
+                android:textColor="@color/ed_charcoal"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
+
+            <TextView
+                android:id="@+id/importStatusText"
+                style="@style/Ed.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:typeface="monospace"
+                android:fontFeatureSettings="tnum"
+                android:textAllCaps="false"
+                android:letterSpacing="0.02"
+                android:lineSpacingExtra="4dp"
+                android:textSize="13sp"
+                android:textColor="@color/te_orange"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom Brutalist Dock -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ed_charcoal"
+        android:orientation="vertical">
+
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Import from AniList" />
+            android:layout_height="1dp"
+            android:background="@color/ed_line" />
 
         <TextView
-            android:id="@+id/importStatusText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="16sp"
-            android:visibility="gone" />
-
+            android:id="@+id/backButton"
+            style="@style/Ed.Label"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_te_pad"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="←   MY ANIME"
+            android:textColor="@color/ed_ivory"
+            android:textSize="12sp" />
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

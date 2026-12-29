@@ -19,6 +19,14 @@ class ImportActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_import)
+        val teCharcoal = androidx.core.content.ContextCompat.getColor(this, R.color.ed_charcoal)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(teCharcoal))
+        window.statusBarColor = teCharcoal
+        window.navigationBarColor = teCharcoal
+        findViewById<android.view.View>(R.id.backButton)?.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            finish()
+        }
 
         usernameInput = findViewById(R.id.usernameInput)
         yearInput = findViewById(R.id.yearInput)

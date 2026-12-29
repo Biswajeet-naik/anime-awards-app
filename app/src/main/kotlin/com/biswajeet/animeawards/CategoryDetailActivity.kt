@@ -749,11 +749,6 @@ dialog.dismiss()
         return String.format("%02d:%02d", m, s)
     }
 
-    override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
-    }
 
     override fun onDestroy() {
         super.onDestroy()
