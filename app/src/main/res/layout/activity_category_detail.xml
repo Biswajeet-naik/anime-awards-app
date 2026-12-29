@@ -47,7 +47,7 @@
         android:layout_height="match_parent"
         android:background="@color/ed_charcoal"
         android:orientation="vertical"
-        android:visibility="invisible"
+        android:visibility="gone"
         android:clickable="true"
         android:focusable="true"
         android:elevation="16dp">

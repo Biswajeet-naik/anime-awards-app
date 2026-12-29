@@ -65,6 +65,8 @@ class MainActivity : AppCompatActivity() {
 
         adapter = PosterGridAdapter(animeList) { anime -> confirmRemove(anime) }
         recycler.layoutManager = GridLayoutManager(this, 2)
+        recycler.setHasFixedSize(true)
+        recycler.setItemViewCacheSize(20)
         recycler.adapter = adapter
 
         prevYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)

@@ -110,6 +110,8 @@ class CategoryDetailActivity : AppCompatActivity() {
         val root: View = findViewById(R.id.detailRoot)
         val bottomDock: View = findViewById(R.id.bottomDock)
         val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
+        recycler.setHasFixedSize(true)
+        recycler.setItemViewCacheSize(20)
         
         playerSheet = findViewById(R.id.playerSheet)
         videoContainer = findViewById(R.id.videoContainer)
@@ -605,8 +607,10 @@ dialog.dismiss()
             .setDuration(320)
             .setInterpolator(FastOutSlowInInterpolator())
             .withEndAction {
-                playerSheet.visibility = View.INVISIBLE
-                player?.stop()
+                playerSheet.visibility = View.GONE
+                player?.release()
+                player = null
+                exoPlayerView.player = null
                 handler.removeCallbacks(updateProgressAction)
                 handler.removeCallbacks(hideHudAction)
             }
@@ -623,6 +627,13 @@ dialog.dismiss()
         }
         btnPlayPause.text = label
         fsBtnPlayPause.text = label
+
+        val bgRes = if (isPlaying) R.drawable.bg_te_pad else R.drawable.bg_te_orange_pad
+        val textCol = ContextCompat.getColor(this, if (isPlaying) R.color.te_orange else R.color.ed_charcoal)
+        btnPlayPause.setBackgroundResource(bgRes)
+        btnPlayPause.setTextColor(textCol)
+        fsBtnPlayPause.setBackgroundResource(bgRes)
+        fsBtnPlayPause.setTextColor(textCol)
 
         exoPlayerView.keepScreenOn = isPlaying || isBuf
 
