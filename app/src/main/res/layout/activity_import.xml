@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Import from MyAnimeList"
+            android:text="Import from AniList"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -21,14 +21,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Imports your Completed anime. Your MAL list must be public." />
+            android:text="Imports your Completed anime directly from AniList. Your profile must be public." />
 
         <EditText
             android:id="@+id/usernameInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:hint="MyAnimeList username"
+            android:hint="AniList username"
             android:inputType="text"
             android:maxLines="1" />
 
@@ -45,7 +45,7 @@
             android:id="@+id/importGoButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Import my list" />
+            android:text="Import from AniList" />
 
         <TextView
             android:id="@+id/importStatusText"
@@ -54,18 +54,6 @@
             android:layout_marginTop="16dp"
             android:textSize="16sp"
             android:visibility="gone" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="Backup: if the import above can't reach MyAnimeList, download your list file at myanimelist.net/panel.php?go=export and pick it here (the year box above still applies)." />
-
-        <Button
-            android:id="@+id/chooseFileButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Import from a file instead" />
 
     </LinearLayout>
 </ScrollView>
