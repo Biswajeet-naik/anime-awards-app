@@ -571,12 +571,9 @@ dialog.dismiss()
 
     private fun updatePlayPauseLabel() {
         val label = when {
-            player?.playbackState == Player.STATE_BUFFERING -> "•••
-LOAD"
-            player?.isPlaying == true -> "II
-PAUSE"
-            else -> "►
-PLAY"
+            player?.playbackState == Player.STATE_BUFFERING -> "•••\nLOAD"
+            player?.isPlaying == true -> "II\nPAUSE"
+            else -> "►\nPLAY"
         }
         btnPlayPause.text = label
         fsBtnPlayPause.text = label
@@ -634,8 +631,8 @@ PLAY"
 
     private fun cleanTrackTitle(raw: String, fallback: String): String {
         val cleaned = raw
-            .replace(Regex("[「『【\[(][^」』】\])]*?(4k|24fps|60fps|hd|uhd|creditless|ncop|nced|official|audio|mv|sub|dub|eng|jp)[^」』】\])]*?[」』】\])]?", RegexOption.IGNORE_CASE), "")
-            .replace(Regex("\s{2,}"), " ")
+            .replace(Regex("""[「『【\[(][^」』】\])]*?(4k|24fps|60fps|hd|uhd|creditless|ncop|nced|official|audio|mv|sub|dub|eng|jp)[^」』】\])]*?[」』】\])]?""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""\s{2,}"""), " ")
             .trim(' ', '-', '|', '/', ':')
         return if (cleaned.length >= 3) cleaned else fallback
     }
