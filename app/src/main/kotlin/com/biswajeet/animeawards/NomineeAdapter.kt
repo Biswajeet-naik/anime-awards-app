@@ -1,7 +1,10 @@
 package com.biswajeet.animeawards
 
+import android.annotation.SuppressLint
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -13,7 +16,6 @@ import com.bumptech.glide.Glide
 // rank: 0 = winner, 1 = nominee, 2 = genre match, 3 = everything else
 data class NomineeRow(val anime: Anime, val rank: Int, val label: String)
 
-// Everything that can appear in the Category screen list
 sealed class CatItem {
     data class Header(
         val year: Int,
@@ -56,6 +58,23 @@ class NomineeAdapter(
         return Holder(view)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private fun applyPressScale(view: View, enabled: Boolean) {
+        if (!enabled) {
+            view.setOnTouchListener(null)
+            return
+        }
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
+            }
+            false
+        }
+    }
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val v = holder.itemView
         val ctx = v.context
@@ -64,6 +83,7 @@ class NomineeAdapter(
             is CatItem.Header -> {
                 v.findViewById<TextView>(R.id.catKicker).text = "Awards / ${item.year}"
                 val number = v.findViewById<TextView>(R.id.catNumber)
+                number.fontFeatureSettings = "tnum"
                 if (item.number > 0) {
                     number.visibility = View.VISIBLE
                     number.text = "%02d".format(item.number)
@@ -71,9 +91,15 @@ class NomineeAdapter(
                     number.visibility = View.GONE
                 }
                 v.findViewById<TextView>(R.id.catTitle).text = item.title
-                v.findViewById<TextView>(R.id.metaYear).text = "Year: ${item.year}"
-                v.findViewById<TextView>(R.id.metaNominees).text = "Nominees: %02d".format(item.nominees)
-                v.findViewById<TextView>(R.id.metaAnime).text = "Anime: %02d".format(item.total)
+                val metaYear = v.findViewById<TextView>(R.id.metaYear)
+                val metaNominees = v.findViewById<TextView>(R.id.metaNominees)
+                val metaAnime = v.findViewById<TextView>(R.id.metaAnime)
+                metaYear.fontFeatureSettings = "tnum"
+                metaNominees.fontFeatureSettings = "tnum"
+                metaAnime.fontFeatureSettings = "tnum"
+                metaYear.text = "Year: ${item.year}"
+                metaNominees.text = "Nominees: %02d".format(item.nominees)
+                metaAnime.text = "Anime: %02d".format(item.total)
             }
 
             is CatItem.Winner -> {
@@ -90,16 +116,21 @@ class NomineeAdapter(
                     shade.visibility = View.VISIBLE
                     remove.visibility = View.VISIBLE
                     label.text = "Crowned winner"
-                    label.setTextColor(ContextCompat.getColor(ctx, R.color.ed_lavender))
+                    label.setTextColor(ContextCompat.getColor(ctx, R.color.te_orange))
                     title.text = anime.title
                     title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
                     title.setTextColor(ContextCompat.getColor(ctx, R.color.ed_ivory))
                     Glide.with(art).load(anime.coverUrl).into(art)
                     v.contentDescription = "Crowned winner: ${anime.title}"
-                    v.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-onAnime(anime) }
-                    remove.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-onRemoveWinner() }
+                    applyPressScale(v, true)
+                    v.setOnClickListener {
+                        it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onAnime(anime)
+                    }
+                    remove.setOnClickListener {
+                        it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onRemoveWinner()
+                    }
                 } else {
                     v.setBackgroundResource(R.drawable.bg_cat_empty)
                     Glide.with(art).clear(art)
@@ -112,6 +143,7 @@ onRemoveWinner() }
                     title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                     title.setTextColor(ContextCompat.getColor(ctx, R.color.ed_dim))
                     v.contentDescription = "No winner yet"
+                    applyPressScale(v, false)
                     v.setOnClickListener(null)
                     v.isClickable = false
                 }
@@ -126,6 +158,7 @@ onRemoveWinner() }
                 label.letterSpacing = 0.16f
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 count.visibility = View.VISIBLE
+                count.fontFeatureSettings = "tnum"
                 count.text = "%02d".format(item.count)
                 v.findViewById<View>(R.id.secLine).visibility = View.VISIBLE
             }
@@ -154,11 +187,12 @@ onRemoveWinner() }
                 )
                 mark.visibility = if (isNominee) View.VISIBLE else View.GONE
 
+                label.fontFeatureSettings = "tnum"
                 label.text = if (isNominee) "[ Nominee %02d ]".format(item.index) else row.label
                 label.setTextColor(
                     ContextCompat.getColor(
                         ctx,
-                        if (isNominee) R.color.ed_lavender else R.color.ed_muted
+                        if (isNominee) R.color.te_orange else R.color.ed_muted
                     )
                 )
                 title.text = row.anime.title
@@ -166,8 +200,11 @@ onRemoveWinner() }
 
                 v.contentDescription =
                     if (isNominee) "${row.anime.title}, nominee" else row.anime.title
-                v.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-onAnime(row.anime) }
+                applyPressScale(v, true)
+                v.setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onAnime(row.anime)
+                }
             }
         }
     }

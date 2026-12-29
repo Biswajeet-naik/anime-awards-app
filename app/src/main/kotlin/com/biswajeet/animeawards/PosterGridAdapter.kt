@@ -1,6 +1,9 @@
 package com.biswajeet.animeawards
 
+import android.annotation.SuppressLint
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -26,13 +29,27 @@ class PosterGridAdapter(
         return ViewHolder(view)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val anime = items[position]
         holder.title.text = anime.title
         holder.genres.text = anime.genres.joinToString(" • ")
         Glide.with(holder.poster).load(anime.coverUrl).into(holder.poster)
-        holder.remove.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-onRemove(anime) }
+
+        holder.itemView.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
+            }
+            false
+        }
+
+        holder.remove.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            onRemove(anime)
+        }
     }
 
     override fun getItemCount() = items.size

@@ -2,6 +2,14 @@ package com.biswajeet.animeawards
 
 import android.content.Intent
 import android.os.Bundle
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.view.HapticFeedbackConstants
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -44,6 +52,8 @@ class MainActivity : AppCompatActivity() {
         yearText = findViewById(R.id.mainYearText)
         countText = findViewById(R.id.mainCountText)
         emptyText = findViewById(R.id.emptyText)
+        yearText.fontFeatureSettings = "tnum"
+        countText.fontFeatureSettings = "tnum"
 
         // Keep the header below the status bar, and pad the dock behind the nav bar
         val listBasePadding = recycler.paddingBottom
@@ -69,14 +79,14 @@ class MainActivity : AppCompatActivity() {
         recycler.setItemViewCacheSize(20)
         recycler.adapter = adapter
 
-        prevYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+        prevYearButton.setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
 val i = options.indexOf(selectedYear)
             if (i > 0) {
                 selectedYear = options[i - 1]
                 refresh()
             }
         }
-        nextYearButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+        nextYearButton.setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
 val i = options.indexOf(selectedYear)
             if (i < options.size - 1) {
                 selectedYear = options[i + 1]
@@ -86,12 +96,18 @@ val i = options.indexOf(selectedYear)
 
         searchButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 startActivity(Intent(this, SearchActivity::class.java))
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
         importButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 startActivity(Intent(this, ImportActivity::class.java))
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
         awardsButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
 startActivity(Intent(this, CategoriesActivity::class.java))
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
     }
 
@@ -101,17 +117,50 @@ startActivity(Intent(this, CategoriesActivity::class.java))
     }
 
     private fun confirmRemove(anime: Anime) {
-        AlertDialog.Builder(this)
-            .setTitle("Remove ${anime.title}?")
-            .setMessage("It will be removed from your whole list.")
-            .setPositiveButton("Remove") { _, _ ->
-                val all = Storage.getAnime(this).toMutableList()
-                all.removeAll { it.id == anime.id }
-                Storage.saveAnime(this, all)
-                refresh()
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_brutalist_menu)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        dialog.findViewById<TextView>(R.id.menuTitle).text = anime.title.uppercase()
+        val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
+
+        val actions = listOf("REMOVE FROM LIST", "CANCEL")
+        actions.forEachIndexed { idx, label ->
+            val btn = TextView(this)
+            btn.text = label
+            btn.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (idx == 0) R.color.te_orange else R.color.ed_ivory
+                )
+            )
+            btn.textSize = 14f
+            btn.typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            btn.letterSpacing = 0.06f
+            btn.setPadding(56, 48, 56, 48)
+            btn.background = ContextCompat.getDrawable(this, R.drawable.bg_te_pad)
+            btn.setOnClickListener {
+                it.performHapticFeedback(
+                    if (idx == 0) HapticFeedbackConstants.VIRTUAL_KEY else HapticFeedbackConstants.KEYBOARD_TAP
+                )
+                dialog.dismiss()
+                if (idx == 0) {
+                    val all = Storage.getAnime(this).toMutableList()
+                    all.removeAll { a -> a.id == anime.id }
+                    Storage.saveAnime(this, all)
+                    refresh()
+                }
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            container.addView(btn)
+            if (idx == 0) {
+                val line = View(this)
+                line.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
+                line.setBackgroundColor(ContextCompat.getColor(this, R.color.ed_line))
+                container.addView(line)
+            }
+        }
+        dialog.show()
     }
 
     private fun refresh() {

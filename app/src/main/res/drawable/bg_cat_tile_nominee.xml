@@ -4,5 +4,5 @@
     <solid android:color="@color/ed_charcoal" />
     <stroke
         android:width="2dp"
-        android:color="@color/ed_lavender" />
+        android:color="@color/te_orange" />
 </shape>

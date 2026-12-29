@@ -475,6 +475,7 @@ dialog.dismiss()
                         refresh()
                     }
                     "MAKE WINNER" -> {
+                        it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                         if (!isNominee) nominees.add(anime.id)
                         Storage.saveNominees(this, category, nominees, year)
                         Storage.setWinner(this, category, anime.id, year)
@@ -746,6 +747,12 @@ dialog.dismiss()
         val m = totalSec / 60
         val s = totalSec % 60
         return String.format("%02d:%02d", m, s)
+    }
+
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
     }
 
     override fun onDestroy() {

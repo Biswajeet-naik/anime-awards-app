@@ -47,7 +47,7 @@
                             android:rotation="-90"
                             android:singleLine="true"
                             android:text="Anime awards — Programme"
-                            android:textColor="@color/ed_lavender"
+                            android:textColor="@color/te_orange"
                             android:textSize="10sp" />
                     </FrameLayout>
 
@@ -71,6 +71,7 @@
 
                         <TextView
                             android:id="@+id/yearText"
+                            android:fontFeatureSettings="tnum"
                             style="@style/Ed.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -182,6 +183,7 @@
 
                         <TextView
                             android:id="@+id/countText"
+                            android:fontFeatureSettings="tnum"
                             style="@style/Ed.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -221,6 +223,7 @@
 
                             <TextView
                                 android:id="@+id/winnersText"
+                            android:fontFeatureSettings="tnum"
                                 style="@style/Ed.Display"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -251,6 +254,7 @@
 
                             <TextView
                                 android:id="@+id/nominationsText"
+                            android:fontFeatureSettings="tnum"
                                 style="@style/Ed.Display"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -276,7 +280,7 @@
                         android:indeterminate="false"
                         android:maxHeight="3dp"
                         android:minHeight="3dp"
-                        android:progressDrawable="@drawable/progress_ed" />
+                        android:progressDrawable="@drawable/progress_te_orange" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -299,6 +303,7 @@
 
                 <TextView
                     android:id="@+id/categoriesRange"
+                            android:fontFeatureSettings="tnum"
                     style="@style/Ed.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />

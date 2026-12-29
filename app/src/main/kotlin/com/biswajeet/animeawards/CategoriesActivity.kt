@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Button
 import android.widget.ProgressBar
@@ -48,7 +49,7 @@ class CategoriesActivity : AppCompatActivity() {
         val scrollView: View = findViewById(R.id.scrollView)
         val bottomDock: View = findViewById(R.id.bottomDock)
         val recycler: RecyclerView = findViewById(R.id.categoryList)
-        
+
         yearText = findViewById(R.id.yearText)
         statusText = findViewById(R.id.statusText)
         countText = findViewById(R.id.countText)
@@ -80,27 +81,51 @@ class CategoriesActivity : AppCompatActivity() {
             intent.putExtra("year", year)
             intent.putExtra("number", Storage.CATEGORIES.indexOf(categoryName) + 1)
             startActivity(intent)
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
         recycler.layoutManager = LinearLayoutManager(this)
+        recycler.setItemViewCacheSize(16)
         recycler.adapter = adapter
 
-        prevButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-moveYear(-1) }
-        nextButton.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-moveYear(1) }
+        // Pre-fill header year immediately so frame 0 looks complete with zero delay
+        yearText.text = year.toString()
 
-        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-finish() }
+        prevButton.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            moveYear(-1)
+        }
+        nextButton.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            moveYear(1)
+        }
+
+        findViewById<View>(R.id.backButton).setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            finish()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        refresh(animate = firstShow)
-        firstShow = false
-        setStatus("Checking release years…")
+        if (firstShow) {
+            firstShow = false
+            // Defer initial 15-row bind by 1 frame so Home -> Awards opens instantaneously
+            window.decorView.post {
+                if (isFinishing || isDestroyed) return@post
+                refresh(animate = true)
+                syncYears()
+            }
+        } else {
+            refresh(animate = false)
+            syncYears()
+        }
+    }
+
+    private fun syncYears() {
         YearSync.sync(this) { ok ->
             if (isFinishing || isDestroyed) return@sync
-            refresh()
+            refresh(animate = false)
             if (ok) {
                 setStatus(null)
             } else {
@@ -148,57 +173,27 @@ finish() }
         }
         val total = Storage.CATEGORIES.size
 
-        val winnersLabel = "$winners / $total"
+        val winnersLabel = String.format("%02d / %02d", winners, total)
         val spannable = SpannableString(winnersLabel)
         spannable.setSpan(
             ForegroundColorSpan(ContextCompat.getColor(this, R.color.ed_ink_muted)),
-            winners.toString().length,
+            2,
             winnersLabel.length,
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         winnersText.text = spannable
-        nominationsText.text = nominations.toString()
+        nominationsText.text = String.format("%02d", nominations)
         categoriesRange.text = String.format("01 — %02d", total)
         winnersProgress.max = total
         winnersProgress.setProgress(winners, true)
 
         if (animate) adapter.playEntrance()
         adapter.notifyDataSetChanged()
-    
-    
     }
 
-    private fun animateYearChange(delta: Int) {
-        val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
-        val distance = 200f * delta
-        
-        root.animate()
-            .translationY(distance)
-            .alpha(0f)
-            .setDuration(120)
-            .setInterpolator(android.view.animation.AccelerateInterpolator())
-            .withEndAction {
-                year += delta
-                
-                // Disable list layout conflicts temporarily
-                val recycler = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.categoryList)
-                val oldAnim = recycler?.layoutAnimation
-                recycler?.layoutAnimation = null
-                
-                refresh()
-                
-                root.translationY = -distance
-                root.animate()
-                    .translationY(0f)
-                    .alpha(1f)
-                    .setDuration(350)
-                    .setInterpolator(androidx.interpolator.view.animation.FastOutSlowInInterpolator())
-                    .withEndAction {
-                        // Restore normal entrance physics
-                        recycler?.layoutAnimation = oldAnim
-                    }
-                    .start()
-            }
-            .start()
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
     }
 }
