@@ -13,7 +13,8 @@ import kotlin.concurrent.thread
 data class ExtractedStream(
     val title: String,
     val videoUrl: String,
-    val audioUrl: String? = null
+    val audioUrl: String? = null,
+    val qualityTag: String = "720P"
 )
 
 object YouTubeStreamApi {
@@ -78,16 +79,24 @@ object YouTubeStreamApi {
                     ?: streamInfo.videoStreams.firstOrNull { it.content.isNotBlank() }
 
                 val result = when {
-                    bestVideoOnly != null && bestAudio != null -> ExtractedStream(
-                        title = streamInfo.name.ifBlank { anime.title },
-                        videoUrl = bestVideoOnly.content,
-                        audioUrl = bestAudio.content
-                    )
-                    muxed != null -> ExtractedStream(
-                        title = streamInfo.name.ifBlank { anime.title },
-                        videoUrl = muxed.content,
-                        audioUrl = null
-                    )
+                    bestVideoOnly != null && bestAudio != null -> {
+                        val fmt = bestVideoOnly.format?.suffix?.uppercase() ?: "H.264"
+                        ExtractedStream(
+                            title = streamInfo.name.ifBlank { anime.title },
+                            videoUrl = bestVideoOnly.content,
+                            audioUrl = bestAudio.content,
+                            qualityTag = "${bestVideoOnly.height}P • $fmt"
+                        )
+                    }
+                    muxed != null -> {
+                        val fmt = muxed.format?.suffix?.uppercase() ?: "MP4"
+                        ExtractedStream(
+                            title = streamInfo.name.ifBlank { anime.title },
+                            videoUrl = muxed.content,
+                            audioUrl = null,
+                            qualityTag = "${muxed.height}P • $fmt"
+                        )
+                    }
                     else -> null
                 }
 

@@ -40,7 +40,7 @@
             android:textColor="@color/ed_ivory" />
     </LinearLayout>
 
-    <!-- Full-Screen Opaque Top-Anchored Screening Deck (Zero background bleed) -->
+    <!-- Full-Screen Opaque Top-Anchored Screening Deck -->
     <LinearLayout
         android:id="@+id/playerSheet"
         android:layout_width="match_parent"
@@ -57,7 +57,9 @@
             android:id="@+id/videoContainer"
             android:layout_width="match_parent"
             android:layout_height="220dp"
-            android:background="#000000">
+            android:background="#000000"
+            android:clickable="true"
+            android:focusable="true">
 
             <androidx.media3.ui.PlayerView
                 android:id="@+id/exoPlayerView"
@@ -67,6 +69,26 @@
                 app:resize_mode="fit"
                 app:use_controller="false"
                 app:surface_type="texture_view" />
+
+            <!-- Double-tap seek flash badge -->
+            <TextView
+                android:id="@+id/seekFlashText"
+                style="@style/Ed.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_te_flash"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:text="+10S »"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:typeface="monospace"
+                android:letterSpacing="0.08"
+                android:textColor="@color/te_orange"
+                android:visibility="gone" />
 
             <!-- Minimal Brutalist Fullscreen HUD (Landscape Only, auto-hides) -->
             <FrameLayout
@@ -103,23 +125,26 @@
                         android:layout_marginTop="2dp"
                         android:text="00:00 / 00:00"
                         android:textSize="11sp"
+                        android:typeface="monospace"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/te_orange" />
                 </LinearLayout>
 
                 <SeekBar
                     android:id="@+id/fsProgress"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="24dp"
                     android:layout_gravity="bottom"
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="100dp"
                     android:layout_marginBottom="16dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:max="1000"
-                    android:progressTint="@color/te_orange"
-                    android:thumbTint="@color/te_orange"
-                    android:progressBackgroundTint="@color/ed_line" />
+                    android:splitTrack="false"
+                    android:thumbOffset="0dp"
+                    android:progressDrawable="@drawable/seekbar_te_track"
+                    android:thumb="@drawable/seekbar_te_thumb" />
 
                 <!-- Right-edge Vertical Cinema Monitor Dock -->
                 <LinearLayout
@@ -147,7 +172,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="✕\nEXIT"
                             android:textSize="11sp"
                             android:textColor="@color/ed_dim" />
@@ -164,7 +189,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="+10S »"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -182,7 +207,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="« -10S"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -200,8 +225,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="1.6"
                             android:gravity="center"
-                            android:background="@color/te_orange"
-                            android:foreground="?android:attr/selectableItemBackground"
+                            android:background="@drawable/bg_te_orange_pad"
                             android:text="II\nPAUSE"
                             android:textSize="14sp"
                             android:textStyle="bold"
@@ -212,7 +236,7 @@
             </FrameLayout>
         </FrameLayout>
 
-        <!-- Portrait Hardware Deck: Fills entire lower half with oversized tactile pads -->
+        <!-- Portrait Hardware Deck: Fills entire lower half -->
         <LinearLayout
             android:id="@+id/portraitDeck"
             android:layout_width="match_parent"
@@ -225,14 +249,54 @@
                 android:layout_height="1dp"
                 android:background="@color/ed_line" />
 
-            <!-- Track title + live timecode + TE-orange scrubbable slider -->
+            <!-- 24dp Hardware Telemetry Strip -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="26dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/telemetryStatus"
+                    style="@style/Ed.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="◌ LOAD"
+                    android:textSize="10sp"
+                    android:typeface="monospace"
+                    android:fontFeatureSettings="tnum"
+                    android:letterSpacing="0.12"
+                    android:textColor="@color/te_orange" />
+
+                <TextView
+                    android:id="@+id/telemetrySpec"
+                    style="@style/Ed.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="720P • MP4  •  BUF 0%"
+                    android:textSize="10sp"
+                    android:typeface="monospace"
+                    android:fontFeatureSettings="tnum"
+                    android:letterSpacing="0.08"
+                    android:textColor="@color/ed_dim" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <!-- Track title + fixed-width timecode + custom rectangular-needle SeekBar -->
             <LinearLayout
                 android:id="@+id/playerControlsDock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:paddingTop="18dp"
+                android:paddingTop="16dp"
                 android:paddingBottom="16dp"
                 android:orientation="vertical">
 
@@ -262,20 +326,23 @@
                         android:layout_marginStart="12dp"
                         android:text="00:00 / 00:00"
                         android:textSize="12sp"
+                        android:typeface="monospace"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/te_orange" />
                 </LinearLayout>
 
                 <SeekBar
                     android:id="@+id/playerProgress"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="24dp"
                     android:layout_marginTop="14dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:max="1000"
-                    android:progressTint="@color/te_orange"
-                    android:thumbTint="@color/te_orange"
-                    android:progressBackgroundTint="@color/ed_line" />
+                    android:splitTrack="false"
+                    android:thumbOffset="0dp"
+                    android:progressDrawable="@drawable/seekbar_te_track"
+                    android:thumb="@drawable/seekbar_te_thumb" />
             </LinearLayout>
 
             <View
@@ -310,7 +377,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="«\n-10S"
                             android:textSize="18sp"
                             android:textStyle="bold"
@@ -329,7 +396,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="»\n+10S"
                             android:textSize="18sp"
                             android:textStyle="bold"
@@ -355,7 +422,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="⛶\nFULL"
                             android:textSize="17sp"
                             android:textStyle="bold"
@@ -375,7 +442,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:background="@drawable/bg_brutalist_touch"
+                            android:background="@drawable/bg_te_pad"
                             android:text="↓\nCLOSE"
                             android:textSize="16sp"
                             android:lineSpacingExtra="4dp"
@@ -397,8 +464,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:background="@color/te_orange"
-                    android:foreground="?android:attr/selectableItemBackground"
+                    android:background="@drawable/bg_te_orange_pad"
                     android:text="II\nPAUSE"
                     android:textSize="22sp"
                     android:textStyle="bold"

@@ -6,6 +6,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.view.GestureDetector
+import android.view.MotionEvent
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import android.content.pm.ActivityInfo
 import android.widget.FrameLayout
 import androidx.core.view.WindowCompat
@@ -59,6 +63,9 @@ class CategoryDetailActivity : AppCompatActivity() {
     private lateinit var btnForward: TextView
     private lateinit var btnFullscreen: TextView
     private lateinit var btnClosePlayer: TextView
+    private lateinit var telemetryStatus: TextView
+    private lateinit var telemetrySpec: TextView
+    private lateinit var seekFlashText: TextView
 
     private lateinit var landscapeHud: FrameLayout
     private lateinit var fsTrackName: TextView
@@ -74,6 +81,9 @@ class CategoryDetailActivity : AppCompatActivity() {
     private var portraitVideoHeight = 220
     private var savedTopInset = 0
     private var savedBottomInset = 0
+    private var currentQualityTag = "720P"
+    private var lastScrubBucket = -1
+    private val hideFlashAction = Runnable { seekFlashText.visibility = View.GONE }
     private val hideHudAction = Runnable {
         if (isFullscreen) landscapeHud.visibility = View.GONE
     }
@@ -113,6 +123,9 @@ class CategoryDetailActivity : AppCompatActivity() {
         btnForward = findViewById(R.id.btnForward)
         btnFullscreen = findViewById(R.id.btnFullscreen)
         btnClosePlayer = findViewById(R.id.btnClosePlayer)
+        telemetryStatus = findViewById(R.id.telemetryStatus)
+        telemetrySpec = findViewById(R.id.telemetrySpec)
+        seekFlashText = findViewById(R.id.seekFlashText)
 
         landscapeHud = findViewById(R.id.landscapeHud)
         fsTrackName = findViewById(R.id.fsTrackName)
@@ -207,6 +220,11 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
                     if (dur > 0) {
                         val target = (dur * progress) / 1000L
                         playerTimeText.text = "${formatTime(target)} / ${formatTime(dur)}"
+                        val bucket = (target / 5_000L).toInt()
+                        if (bucket != lastScrubBucket) {
+                            lastScrubBucket = bucket
+                            seekBar?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                        }
                     }
                 }
             }
@@ -222,7 +240,9 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
         fsProgress.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onStartTrackingTouch(seekBar: SeekBar?) {
                 isSeeking = true
+                exoPlayerView.keepScreenOn = false
                 handler.removeCallbacks(hideHudAction)
+                handler.removeCallbacks(hideFlashAction)
             }
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
@@ -232,6 +252,11 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
                         val t = "${formatTime(target)} / ${formatTime(dur)}"
                         playerTimeText.text = t
                         fsTimeText.text = t
+                        val bucket = (target / 5_000L).toInt()
+                        if (bucket != lastScrubBucket) {
+                            lastScrubBucket = bucket
+                            seekBar?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                        }
                     }
                 }
             }
@@ -255,8 +280,13 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
             exitFullscreen()
         }
 
+        btnPlayPause.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            if (player?.isPlaying == true) player?.pause() else player?.play()
+        }
+
         fsBtnPlayPause.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             if (player?.isPlaying == true) player?.pause() else player?.play()
             scheduleHudHide()
         }
@@ -276,16 +306,41 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
             scheduleHudHide()
         }
 
-        videoContainer.setOnClickListener {
-            if (isFullscreen) {
-                if (landscapeHud.visibility == View.VISIBLE) {
-                    landscapeHud.visibility = View.GONE
-                    handler.removeCallbacks(hideHudAction)
-                } else {
-                    landscapeHud.visibility = View.VISIBLE
-                    scheduleHudHide()
+        val videoGestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (isFullscreen) {
+                    if (landscapeHud.visibility == View.VISIBLE) {
+                        landscapeHud.visibility = View.GONE
+                        handler.removeCallbacks(hideHudAction)
+                    } else {
+                        landscapeHud.visibility = View.VISIBLE
+                        scheduleHudHide()
+                    }
                 }
+                return true
             }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                val isLeft = e.x < (videoContainer.width / 2f)
+                videoContainer.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                player?.let { p ->
+                    if (isLeft) {
+                        p.seekTo((p.currentPosition - 10_000L).coerceAtLeast(0L))
+                        showSeekFlash("« -10S")
+                    } else {
+                        val maxPos = if (p.duration > 0) p.duration else Long.MAX_VALUE
+                        p.seekTo((p.currentPosition + 10_000L).coerceAtMost(maxPos))
+                        showSeekFlash("+10S »")
+                    }
+                }
+                if (isFullscreen && landscapeHud.visibility == View.VISIBLE) scheduleHudHide()
+                return true
+            }
+        })
+
+        videoContainer.setOnTouchListener { _, event ->
+            videoGestureDetector.onTouchEvent(event)
+            true
         }
 
         refresh()
@@ -382,7 +437,7 @@ dialog.dismiss()
                         Toast.makeText(this, "EXTRACTING STREAM...", Toast.LENGTH_SHORT).show()
                         val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
                         YouTubeStreamApi.fetchThemeStream(anime, type) { stream, err ->
-                            if (stream != null) showPlayerSheet(stream.videoUrl, stream.audioUrl, cleanTrackTitle(stream.title, anime.title))
+                            if (stream != null) showPlayerSheet(stream.videoUrl, stream.audioUrl, cleanTrackTitle(stream.title, anime.title), stream.qualityTag)
                             else showDiagnosticReport(err ?: "UNKNOWN ERROR")
                         }
                     }
@@ -458,7 +513,7 @@ dialog.dismiss()
     }
 
     @OptIn(UnstableApi::class)
-    private fun showPlayerSheet(videoUrl: String, audioUrl: String?, trackName: String) {
+    private fun showPlayerSheet(videoUrl: String, audioUrl: String?, trackName: String, qualityTag: String = "720P") {
 
         playerSheet.visibility = View.VISIBLE
         playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
@@ -472,13 +527,21 @@ dialog.dismiss()
         val upperTitle = trackName.uppercase()
         playerTrackName.text = upperTitle
         fsTrackName.text = upperTitle
+        currentQualityTag = qualityTag
+        telemetrySpec.text = "$currentQualityTag  •  BUF 0%"
         
         if (player == null) {
             val loadControl = DefaultLoadControl.Builder()
                 .setBufferDurationsMs(45_000, 120_000, 3_000, 5_000)
                 .build()
+            val audioAttrs = AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                .build()
             player = ExoPlayer.Builder(this)
                 .setLoadControl(loadControl)
+                .setAudioAttributes(audioAttrs, true)
+                .setHandleAudioBecomingNoisy(true)
                 .build()
             exoPlayerView.player = player
             player?.addListener(object : Player.Listener {
@@ -551,13 +614,33 @@ dialog.dismiss()
     }
 
     private fun updatePlayPauseLabel() {
+        val isBuf = player?.playbackState == Player.STATE_BUFFERING
+        val isPlaying = player?.isPlaying == true
         val label = when {
-            player?.playbackState == Player.STATE_BUFFERING -> "•••\nLOAD"
-            player?.isPlaying == true -> "II\nPAUSE"
+            isBuf -> "•••\nLOAD"
+            isPlaying -> "II\nPAUSE"
             else -> "►\nPLAY"
         }
         btnPlayPause.text = label
         fsBtnPlayPause.text = label
+
+        exoPlayerView.keepScreenOn = isPlaying || isBuf
+
+        telemetryStatus.text = when {
+            isBuf -> "◌ LOAD"
+            isPlaying -> "● LIVE"
+            else -> "■ PAUSED"
+        }
+        telemetryStatus.setTextColor(
+            ContextCompat.getColor(this, if (isPlaying || isBuf) R.color.te_orange else R.color.ed_dim)
+        )
+    }
+
+    private fun showSeekFlash(text: String) {
+        handler.removeCallbacks(hideFlashAction)
+        seekFlashText.text = text
+        seekFlashText.visibility = View.VISIBLE
+        handler.postDelayed(hideFlashAction, 600L)
     }
 
     private fun enterFullscreen() {
@@ -628,6 +711,10 @@ dialog.dismiss()
             val pos = it.currentPosition.coerceAtLeast(0L)
             val dur = it.duration
             if (dur > 0) {
+                val bufProg = ((it.bufferedPosition.coerceAtLeast(0L) * 1000) / dur).toInt().coerceIn(0, 1000)
+                playerProgress.secondaryProgress = bufProg
+                fsProgress.secondaryProgress = bufProg
+                telemetrySpec.text = "$currentQualityTag  •  BUF ${it.bufferedPercentage}%"
                 if (!isSeeking) {
                     val prog = ((pos * 1000) / dur).toInt()
                     val t = "${formatTime(pos)} / ${formatTime(dur)}"
