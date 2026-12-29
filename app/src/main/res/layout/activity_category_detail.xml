@@ -40,23 +40,11 @@
             android:textColor="@color/ed_ivory" />
     </LinearLayout>
 
-    <!-- 92% Matte-Black Scrim to kill distracting posters in portrait -->
-    <View
-        android:id="@+id/playerScrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#EB000000"
-        android:visibility="gone"
-        android:clickable="true"
-        android:focusable="true"
-        android:elevation="12dp" />
-
-    <!-- Brutalist Hardware MP3-Deck & Fullscreen Cinema Player -->
+    <!-- Full-Screen Opaque Top-Anchored Screening Deck (Zero background bleed) -->
     <LinearLayout
         android:id="@+id/playerSheet"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+        android:layout_height="match_parent"
         android:background="@color/ed_charcoal"
         android:orientation="vertical"
         android:visibility="invisible"
@@ -64,13 +52,7 @@
         android:focusable="true"
         android:elevation="16dp">
 
-        <View
-            android:id="@+id/playerTopLine"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/ed_line" />
-
-        <!-- Video Frame (16:9 in Portrait, match_parent in Landscape Fullscreen) -->
+        <!-- Video Frame flush at the top (16:9 in Portrait, match_parent in Landscape) -->
         <FrameLayout
             android:id="@+id/videoContainer"
             android:layout_width="match_parent"
@@ -94,7 +76,6 @@
                 android:background="#44000000"
                 android:visibility="gone">
 
-                <!-- Top-left clean title + timecode -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -122,10 +103,9 @@
                         android:layout_marginTop="2dp"
                         android:text="00:00 / 00:00"
                         android:textSize="11sp"
-                        android:textColor="@color/gold" />
+                        android:textColor="@color/te_orange" />
                 </LinearLayout>
 
-                <!-- Bottom scrub bar (left of vertical dock) -->
                 <SeekBar
                     android:id="@+id/fsProgress"
                     android:layout_width="match_parent"
@@ -137,8 +117,8 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:max="1000"
-                    android:progressTint="@color/gold"
-                    android:thumbTint="@color/gold"
+                    android:progressTint="@color/te_orange"
+                    android:thumbTint="@color/te_orange"
                     android:progressBackgroundTint="@color/ed_line" />
 
                 <!-- Right-edge Vertical Cinema Monitor Dock -->
@@ -220,7 +200,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="1.6"
                             android:gravity="center"
-                            android:background="@color/gold"
+                            android:background="@color/te_orange"
                             android:foreground="?android:attr/selectableItemBackground"
                             android:text="II\nPAUSE"
                             android:textSize="14sp"
@@ -232,11 +212,12 @@
             </FrameLayout>
         </FrameLayout>
 
-        <!-- Portrait Hardware Deck (hidden in Landscape Fullscreen) -->
+        <!-- Portrait Hardware Deck: Fills entire lower half with oversized tactile pads -->
         <LinearLayout
             android:id="@+id/portraitDeck"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <View
@@ -244,15 +225,15 @@
                 android:layout_height="1dp"
                 android:background="@color/ed_line" />
 
-            <!-- Track title + live timecode + scrubbable progress -->
+            <!-- Track title + live timecode + TE-orange scrubbable slider -->
             <LinearLayout
                 android:id="@+id/playerControlsDock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="10dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="16dp"
                 android:orientation="vertical">
 
                 <LinearLayout
@@ -267,7 +248,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textSize="20sp"
+                        android:textSize="24sp"
                         android:lineSpacingMultiplier="0.95"
                         android:maxLines="2"
                         android:ellipsize="end"
@@ -280,20 +261,20 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="00:00 / 00:00"
-                        android:textSize="11sp"
-                        android:textColor="@color/ed_dim" />
+                        android:textSize="12sp"
+                        android:textColor="@color/te_orange" />
                 </LinearLayout>
 
                 <SeekBar
                     android:id="@+id/playerProgress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="14dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:max="1000"
-                    android:progressTint="@color/gold"
-                    android:thumbTint="@color/gold"
+                    android:progressTint="@color/te_orange"
+                    android:thumbTint="@color/te_orange"
                     android:progressBackgroundTint="@color/ed_line" />
             </LinearLayout>
 
@@ -302,22 +283,24 @@
                 android:layout_height="1dp"
                 android:background="@color/ed_line" />
 
-            <!-- Asymmetric 2-Row Connected Hardware Grid + Vertical Gold Play/Pause Slab -->
+            <!-- Oversized Asymmetric Connected Hardware Pad Grid -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="129dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:orientation="horizontal">
 
-                <!-- Left 2x2 Connected Controls -->
+                <!-- Left 2x2 Oversized Control Pads -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="1.65"
+                    android:layout_weight="1.5"
                     android:orientation="vertical">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="64dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
                         android:orientation="horizontal">
 
                         <TextView
@@ -328,9 +311,10 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:background="@drawable/bg_brutalist_touch"
-                            android:text="« -10S"
-                            android:textSize="14sp"
+                            android:text="«\n-10S"
+                            android:textSize="18sp"
                             android:textStyle="bold"
+                            android:lineSpacingExtra="4dp"
                             android:textColor="@color/ed_ivory" />
 
                         <View
@@ -346,9 +330,10 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:background="@drawable/bg_brutalist_touch"
-                            android:text="+10S »"
-                            android:textSize="14sp"
+                            android:text="»\n+10S"
+                            android:textSize="18sp"
                             android:textStyle="bold"
+                            android:lineSpacingExtra="4dp"
                             android:textColor="@color/ed_ivory" />
                     </LinearLayout>
 
@@ -359,7 +344,8 @@
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="64dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
                         android:orientation="horizontal">
 
                         <TextView
@@ -370,9 +356,10 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:background="@drawable/bg_brutalist_touch"
-                            android:text="⛶ FULL"
-                            android:textSize="13sp"
+                            android:text="⛶\nFULL"
+                            android:textSize="17sp"
                             android:textStyle="bold"
+                            android:lineSpacingExtra="4dp"
                             android:letterSpacing="0.06"
                             android:textColor="@color/ed_ivory" />
 
@@ -389,8 +376,9 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:background="@drawable/bg_brutalist_touch"
-                            android:text="↓ CLOSE"
-                            android:textSize="13sp"
+                            android:text="↓\nCLOSE"
+                            android:textSize="16sp"
+                            android:lineSpacingExtra="4dp"
                             android:letterSpacing="0.06"
                             android:textColor="@color/ed_dim" />
                     </LinearLayout>
@@ -401,7 +389,7 @@
                     android:layout_height="match_parent"
                     android:background="@color/ed_line" />
 
-                <!-- Right Full-Height Vertical Gold Play/Pause Slab -->
+                <!-- Right Massive Full-Height Vertical Teenage Engineering Orange Slab -->
                 <TextView
                     android:id="@+id/btnPlayPause"
                     style="@style/Ed.Label"
@@ -409,12 +397,12 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:background="@color/gold"
+                    android:background="@color/te_orange"
                     android:foreground="?android:attr/selectableItemBackground"
                     android:text="II\nPAUSE"
-                    android:textSize="18sp"
+                    android:textSize="22sp"
                     android:textStyle="bold"
-                    android:lineSpacingExtra="4dp"
+                    android:lineSpacingExtra="6dp"
                     android:letterSpacing="0.08"
                     android:textColor="@color/ed_charcoal" />
             </LinearLayout>

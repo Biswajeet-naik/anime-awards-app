@@ -47,9 +47,7 @@ class CategoryDetailActivity : AppCompatActivity() {
     private val items = mutableListOf<CatItem>()
     private var genre: String? = null
 
-    private lateinit var playerScrim: View
     private lateinit var playerSheet: LinearLayout
-    private lateinit var playerTopLine: View
     private lateinit var videoContainer: FrameLayout
     private lateinit var portraitDeck: LinearLayout
     private lateinit var exoPlayerView: PlayerView
@@ -74,6 +72,7 @@ class CategoryDetailActivity : AppCompatActivity() {
     private var isSeeking = false
     private var isFullscreen = false
     private var portraitVideoHeight = 220
+    private var savedTopInset = 0
     private var savedBottomInset = 0
     private val hideHudAction = Runnable {
         if (isFullscreen) landscapeHud.visibility = View.GONE
@@ -102,9 +101,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         val bottomDock: View = findViewById(R.id.bottomDock)
         val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
         
-        playerScrim = findViewById(R.id.playerScrim)
         playerSheet = findViewById(R.id.playerSheet)
-        playerTopLine = findViewById(R.id.playerTopLine)
         videoContainer = findViewById(R.id.videoContainer)
         portraitDeck = findViewById(R.id.portraitDeck)
         exoPlayerView = findViewById(R.id.exoPlayerView)
@@ -148,6 +145,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         val listBasePadding = recycler.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            savedTopInset = bars.top
             savedBottomInset = bars.bottom
             if (isFullscreen) {
                 root.setPadding(0, 0, 0, 0)
@@ -246,11 +244,6 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
                 scheduleHudHide()
             }
         })
-
-        playerScrim.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-            hidePlayerSheet()
-        }
 
         btnFullscreen.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
@@ -466,9 +459,6 @@ dialog.dismiss()
 
     @OptIn(UnstableApi::class)
     private fun showPlayerSheet(videoUrl: String, audioUrl: String?, trackName: String) {
-        playerScrim.visibility = View.VISIBLE
-        playerScrim.alpha = 0f
-        playerScrim.animate().alpha(1f).setDuration(300).start()
 
         playerSheet.visibility = View.VISIBLE
         playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
@@ -485,7 +475,7 @@ dialog.dismiss()
         
         if (player == null) {
             val loadControl = DefaultLoadControl.Builder()
-                .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
+                .setBufferDurationsMs(45_000, 120_000, 3_000, 5_000)
                 .build()
             player = ExoPlayer.Builder(this)
                 .setLoadControl(loadControl)
@@ -501,11 +491,7 @@ dialog.dismiss()
             })
         }
 
-        val dataSourceFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0")
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(20_000)
+        val dataSourceFactory = MediaCache.buildDataSourceFactory(this)
 
         if (audioUrl != null) {
             val videoSource = ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(videoUrl))
@@ -550,11 +536,6 @@ dialog.dismiss()
     private fun hidePlayerSheet() {
         if (isFullscreen) exitFullscreen()
         player?.pause()
-        playerScrim.animate()
-            .alpha(0f)
-            .setDuration(250)
-            .withEndAction { playerScrim.visibility = View.GONE }
-            .start()
         val slideOut = playerSheet.height.toFloat().coerceAtLeast(800f)
         playerSheet.animate()
             .translationY(slideOut)
@@ -588,7 +569,6 @@ dialog.dismiss()
 
         findViewById<View>(R.id.detailRoot).setPadding(0, 0, 0, 0)
         playerSheet.setPadding(0, 0, 0, 0)
-        playerTopLine.visibility = View.GONE
         portraitDeck.visibility = View.GONE
 
         val sp = playerSheet.layoutParams
@@ -611,13 +591,10 @@ dialog.dismiss()
         controller.show(WindowInsetsCompat.Type.systemBars())
 
         landscapeHud.visibility = View.GONE
-        playerTopLine.visibility = View.VISIBLE
         portraitDeck.visibility = View.VISIBLE
+        findViewById<View>(R.id.detailRoot).setPadding(0, savedTopInset, 0, 0)
         playerSheet.setPadding(0, 0, 0, savedBottomInset)
 
-        val sp = playerSheet.layoutParams
-        sp.height = ViewGroup.LayoutParams.WRAP_CONTENT
-        playerSheet.layoutParams = sp
 
         val vp = videoContainer.layoutParams
         vp.height = portraitVideoHeight
