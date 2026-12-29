@@ -50,18 +50,32 @@ object YouTubeStreamApi {
 
                 val streamInfo = StreamInfo.getInfo(yt, pick.url)
 
-                val bestVideoOnly = streamInfo.videoOnlyStreams
-                    .filter { it.content.isNotBlank() && it.height in 480..1080 }
-                    .sortedByDescending { it.height }
+                // Prefer smooth 720p (H.264/MP4 first for fast hardware decode), fallback up to 1080p
+                val validVideos = streamInfo.videoOnlyStreams.filter { it.content.isNotBlank() }
+                val bestVideoOnly = validVideos
+                    .filter { it.height in 480..720 }
+                    .sortedWith(
+                        compareByDescending<org.schabi.newpipe.extractor.stream.VideoStream> {
+                            it.format?.suffix.equals("mp4", ignoreCase = true)
+                        }.thenByDescending { it.height }
+                    )
                     .firstOrNull()
+                    ?: validVideos
+                        .filter { it.height in 360..1080 }
+                        .sortedByDescending { it.height }
+                        .firstOrNull()
 
-                val bestAudio = streamInfo.audioStreams
-                    .filter { it.content.isNotBlank() }
+                // Prefer ~128kbps audio so mobile bandwidth stays smooth
+                val validAudio = streamInfo.audioStreams.filter { it.content.isNotBlank() }
+                val bestAudio = validAudio
+                    .filter { it.averageBitrate in 64..160 }
                     .maxByOrNull { it.averageBitrate }
+                    ?: validAudio.minByOrNull { it.averageBitrate }
 
                 val muxed = streamInfo.videoStreams
-                    .filter { it.content.isNotBlank() }
+                    .filter { it.content.isNotBlank() && it.height <= 720 }
                     .maxByOrNull { it.height }
+                    ?: streamInfo.videoStreams.firstOrNull { it.content.isNotBlank() }
 
                 val result = when {
                     bestVideoOnly != null && bestAudio != null -> ExtractedStream(

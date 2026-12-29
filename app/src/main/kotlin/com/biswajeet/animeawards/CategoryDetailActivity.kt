@@ -12,7 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
@@ -44,10 +45,14 @@ class CategoryDetailActivity : AppCompatActivity() {
 
     private lateinit var playerSheet: LinearLayout
     private lateinit var exoPlayerView: PlayerView
-    private lateinit var playerProgress: ProgressBar
+    private lateinit var playerProgress: SeekBar
     private lateinit var playerTrackName: TextView
+    private lateinit var playerTimeText: TextView
+    private lateinit var btnRewind: TextView
     private lateinit var btnPlayPause: TextView
+    private lateinit var btnForward: TextView
     private lateinit var btnClosePlayer: TextView
+    private var isSeeking = false
     
     private var player: ExoPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -76,8 +81,16 @@ class CategoryDetailActivity : AppCompatActivity() {
         exoPlayerView = findViewById(R.id.exoPlayerView)
         playerProgress = findViewById(R.id.playerProgress)
         playerTrackName = findViewById(R.id.playerTrackName)
+        playerTimeText = findViewById(R.id.playerTimeText)
+        btnRewind = findViewById(R.id.btnRewind)
         btnPlayPause = findViewById(R.id.btnPlayPause)
+        btnForward = findViewById(R.id.btnForward)
         btnClosePlayer = findViewById(R.id.btnClosePlayer)
+
+        // Lock player frame to exact 16:9 so there is zero vertical letterboxing
+        val vp = exoPlayerView.layoutParams
+        vp.height = (resources.displayMetrics.widthPixels * 9) / 16
+        exoPlayerView.layoutParams = vp
 
         category = intent.getStringExtra("category") ?: "Award"
         year = intent.getIntExtra("year", Storage.currentYear())
@@ -123,8 +136,43 @@ finish() }
 if (player?.isPlaying == true) player?.pause() else player?.play()
         }
         
-        btnClosePlayer.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-hidePlayerSheet() }
+        btnClosePlayer.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            hidePlayerSheet()
+        }
+
+        btnRewind.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            player?.let { p -> p.seekTo((p.currentPosition - 10_000L).coerceAtLeast(0L)) }
+        }
+
+        btnForward.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            player?.let { p ->
+                val maxPos = if (p.duration > 0) p.duration else Long.MAX_VALUE
+                p.seekTo((p.currentPosition + 10_000L).coerceAtMost(maxPos))
+            }
+        }
+
+        playerProgress.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(seekBar: SeekBar?) { isSeeking = true }
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    val dur = player?.duration ?: 0L
+                    if (dur > 0) {
+                        val target = (dur * progress) / 1000L
+                        playerTimeText.text = "${formatTime(target)} / ${formatTime(dur)}"
+                    }
+                }
+            }
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                val dur = player?.duration ?: 0L
+                if (dur > 0 && seekBar != null) {
+                    player?.seekTo((dur * seekBar.progress) / 1000L)
+                }
+                isSeeking = false
+            }
+        })
 
         refresh()
     }
@@ -309,22 +357,42 @@ dialog.dismiss()
         playerTrackName.text = trackName.uppercase()
         
         if (player == null) {
-            player = ExoPlayer.Builder(this).build()
+            val loadControl = DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
+                .build()
+            player = ExoPlayer.Builder(this)
+                .setLoadControl(loadControl)
+                .build()
             exoPlayerView.player = player
             player?.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    btnPlayPause.text = if (isPlaying) "II PAUSE" else "► PLAY"
+                    if (player?.playbackState != Player.STATE_BUFFERING) {
+                        btnPlayPause.text = if (isPlaying) "II PAUSE" else "► PLAY"
+                    }
+                }
+                override fun onPlaybackStateChanged(state: Int) {
+                    btnPlayPause.text = when {
+                        state == Player.STATE_BUFFERING -> "BUFFERING..."
+                        player?.isPlaying == true -> "II PAUSE"
+                        else -> "► PLAY"
+                    }
                 }
             })
         }
-        
+
+        val dataSourceFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0")
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15_000)
+            .setReadTimeoutMs(20_000)
+
         if (audioUrl != null) {
-            val dataSourceFactory = DefaultHttpDataSource.Factory()
             val videoSource = ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(videoUrl))
             val audioSource = ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(audioUrl))
             player?.setMediaSource(MergingMediaSource(videoSource, audioSource))
         } else {
-            player?.setMediaItem(MediaItem.fromUri(videoUrl))
+            val singleSource = ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(videoUrl))
+            player?.setMediaSource(singleSource)
         }
         player?.prepare()
         player?.play()
@@ -373,10 +441,24 @@ dialog.dismiss()
 
     private fun updateProgress() {
         player?.let {
-            val pos = it.currentPosition
+            val pos = it.currentPosition.coerceAtLeast(0L)
             val dur = it.duration
-            if (dur > 0) playerProgress.progress = ((pos * 1000) / dur).toInt()
+            if (dur > 0) {
+                if (!isSeeking) {
+                    playerProgress.progress = ((pos * 1000) / dur).toInt()
+                    playerTimeText.text = "${formatTime(pos)} / ${formatTime(dur)}"
+                }
+            } else {
+                playerTimeText.text = "LOADING..."
+            }
         }
+    }
+
+    private fun formatTime(ms: Long): String {
+        val totalSec = (ms / 1000L).coerceAtLeast(0L)
+        val m = totalSec / 60
+        val s = totalSec % 60
+        return String.format("%02d:%02d", m, s)
     }
 
     override fun onDestroy() {
