@@ -21,10 +21,13 @@
 
         <TextView
             android:id="@+id/categoryNumber"
-        android:gravity="end"
-        android:layout_marginEnd="16dp"
+        android:fontFeatureSettings="tnum"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-condensed"
+        android:gravity="start"
+        android:layout_marginEnd="14dp"
             style="@style/Ed.Display"
-            android:layout_width="64dp"
+            android:layout_width="58dp"
             android:layout_height="wrap_content"
             android:textColor="@color/ed_dim"
             android:textSize="52sp" />
