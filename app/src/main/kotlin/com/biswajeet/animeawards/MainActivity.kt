@@ -11,6 +11,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -92,7 +94,11 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        adapter = PosterGridAdapter(animeList) { anime -> confirmRemove(anime) }
+        adapter = PosterGridAdapter(
+            items = animeList,
+            onEdit = { anime -> showGradeDialog(anime) },
+            onRemove = { anime -> confirmRemove(anime) }
+        )
         recycler.layoutManager = GridLayoutManager(this, 2)
         recycler.setHasFixedSize(true)
         recycler.setItemViewCacheSize(20)
@@ -141,6 +147,83 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         vaultStatusText.removeCallbacks(hideStatusRunnable)
         super.onDestroy()
+    }
+
+    private fun showGradeDialog(anime: Anime) {
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_grade_anime)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        val titleView = dialog.findViewById<TextView>(R.id.gradeTitle)
+        val scoreText = dialog.findViewById<TextView>(R.id.gradeScoreText)
+        val clearScoreBtn = dialog.findViewById<TextView>(R.id.gradeClearScore)
+        val minus1 = dialog.findViewById<TextView>(R.id.stepMinus1)
+        val minus01 = dialog.findViewById<TextView>(R.id.stepMinus01)
+        val plus01 = dialog.findViewById<TextView>(R.id.stepPlus01)
+        val plus1 = dialog.findViewById<TextView>(R.id.stepPlus1)
+        val noteInput = dialog.findViewById<EditText>(R.id.gradeNoteInput)
+        val cancelBtn = dialog.findViewById<TextView>(R.id.gradeCancelButton)
+        val saveBtn = dialog.findViewById<TextView>(R.id.gradeSaveButton)
+
+        titleView.text = anime.title.uppercase()
+        noteInput.setText(anime.note ?: "")
+        noteInput.setSelection(noteInput.text.length)
+
+        var scoreTenths: Int? = anime.score?.let { (it * 10.0).roundToInt().coerceIn(0, 100) }
+
+        fun renderScore() {
+            val current = scoreTenths
+            if (current == null) {
+                scoreText.text = "—"
+                scoreText.setTextColor(ContextCompat.getColor(this, R.color.ed_dim))
+                clearScoreBtn.alpha = 0.35f
+            } else {
+                scoreText.text = String.format(Locale.US, "%.1f", current / 10.0)
+                scoreText.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
+                clearScoreBtn.alpha = 1f
+            }
+        }
+
+        fun step(delta: Int, view: View) {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            val current = scoreTenths
+            scoreTenths = if (current == null) {
+                if (delta > 0) 70 else 50
+            } else {
+                (current + delta).coerceIn(0, 100)
+            }
+            renderScore()
+        }
+
+        renderScore()
+
+        minus1.setOnClickListener { step(-10, it) }
+        minus01.setOnClickListener { step(-1, it) }
+        plus01.setOnClickListener { step(1, it) }
+        plus1.setOnClickListener { step(10, it) }
+
+        clearScoreBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            scoreTenths = null
+            renderScore()
+        }
+
+        cancelBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            dialog.dismiss()
+        }
+
+        saveBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            val finalScore = scoreTenths?.let { t -> t / 10.0 }
+            val finalNote = noteInput.text.toString().trim().ifBlank { null }
+            Storage.updateAnimeReview(this, anime.id, finalScore, finalNote)
+            dialog.dismiss()
+            refresh()
+        }
+
+        dialog.show()
     }
 
     private fun showVaultStatus(message: String, isError: Boolean = false) {

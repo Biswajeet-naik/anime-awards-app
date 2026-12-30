@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="20dp"
+    android:background="@color/ed_charcoal"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SCORE / NOTE"
+            android:textColor="@color/ed_muted" />
+
+        <TextView
+            android:id="@+id/gradeTitle"
+            style="@style/Ed.Display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAllCaps="true"
+            android:textColor="@color/te_orange"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Score Readout + Clear -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            android:id="@+id/gradeScoreText"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="—"
+            android:textColor="@color/ed_ivory"
+            android:textSize="48sp" />
+
+        <TextView
+            android:id="@+id/gradeScoreMax"
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="14dp"
+            android:text="/ 10.0"
+            android:textColor="@color/ed_dim" />
+
+        <TextView
+            android:id="@+id/gradeClearScore"
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ed_border"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:text="CLEAR"
+            android:textColor="@color/ed_muted" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Zero-Gap Connected Hardware Stepper -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/stepMinus1"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_pad"
+            android:gravity="center"
+            android:text="-1.0"
+            android:textColor="@color/ed_ivory"
+            android:textSize="15sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/stepMinus01"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_pad"
+            android:gravity="center"
+            android:text="-0.1"
+            android:textColor="@color/ed_ivory"
+            android:textSize="15sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/stepPlus01"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_pad"
+            android:gravity="center"
+            android:text="+0.1"
+            android:textColor="@color/ed_ivory"
+            android:textSize="15sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/stepPlus1"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_pad"
+            android:gravity="center"
+            android:text="+1.0"
+            android:textColor="@color/ed_ivory"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Optional Short Note -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="NOTE (OPTIONAL)"
+            android:textColor="@color/ed_muted" />
+
+        <EditText
+            android:id="@+id/gradeNoteInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_ed_border"
+            android:hint="Why it stood out..."
+            android:imeOptions="actionDone"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="140"
+            android:maxLines="3"
+            android:minHeight="48dp"
+            android:padding="12dp"
+            android:textColor="@color/ed_ivory"
+            android:textColorHint="@color/ed_dim"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <!-- Bottom Connected Actions -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/gradeCancelButton"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_pad"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:text="CANCEL"
+            android:textColor="@color/ed_ivory"
+            android:textSize="14sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/gradeSaveButton"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_orange_pad"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:text="SAVE"
+            android:textColor="@color/ed_charcoal"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+</LinearLayout>

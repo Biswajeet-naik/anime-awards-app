@@ -10,7 +10,9 @@ data class Anime(
     val id: Int,
     val title: String,
     val genres: List<String>,
-    val coverUrl: String
+    val coverUrl: String,
+    val score: Double? = null,
+    val note: String? = null
 )
 
 object AniListApi {

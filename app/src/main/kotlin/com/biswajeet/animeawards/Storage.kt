@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 // One award category. If genre is set, it fills itself from that AniList genre.
 // If genre is null, you nominate by hand.
@@ -77,6 +78,48 @@ object Storage {
         cachedWinners.clear()
     }
 
+    private fun encodeAnime(anime: Anime): JSONObject {
+        val obj = JSONObject()
+        obj.put("id", anime.id)
+        obj.put("title", anime.title)
+        obj.put("genres", JSONArray(anime.genres))
+        obj.put("cover", anime.coverUrl)
+        anime.score?.let { s ->
+            val clamped = (s * 10.0).roundToInt().coerceIn(0, 100) / 10.0
+            obj.put("score", clamped)
+        }
+        anime.note?.trim()?.takeIf { it.isNotEmpty() }?.let { n ->
+            obj.put("note", n)
+        }
+        return obj
+    }
+
+    private fun decodeAnime(obj: JSONObject): Anime {
+        val genresArray = obj.optJSONArray("genres") ?: JSONArray()
+        val genres = ArrayList<String>(genresArray.length())
+        for (g in 0 until genresArray.length()) {
+            genres.add(genresArray.getString(g))
+        }
+        val score = if (obj.has("score") && !obj.isNull("score")) {
+            (obj.getDouble("score") * 10.0).roundToInt().coerceIn(0, 100) / 10.0
+        } else {
+            null
+        }
+        val note = if (obj.has("note") && !obj.isNull("note")) {
+            obj.optString("note", "").trim().ifBlank { null }
+        } else {
+            null
+        }
+        return Anime(
+            id = obj.getInt("id"),
+            title = obj.getString("title"),
+            genres = genres,
+            coverUrl = obj.optString("cover", ""),
+            score = score,
+            note = note
+        )
+    }
+
     // ---------- Anime list ----------
 
     @Synchronized
@@ -86,20 +129,7 @@ object Storage {
         val array = JSONArray(json)
         val list = ArrayList<Anime>(array.length())
         for (i in 0 until array.length()) {
-            val obj = array.getJSONObject(i)
-            val genresArray = obj.getJSONArray("genres")
-            val genres = ArrayList<String>(genresArray.length())
-            for (g in 0 until genresArray.length()) {
-                genres.add(genresArray.getString(g))
-            }
-            list.add(
-                Anime(
-                    obj.getInt("id"),
-                    obj.getString("title"),
-                    genres,
-                    obj.getString("cover")
-                )
-            )
+            list.add(decodeAnime(array.getJSONObject(i)))
         }
         cachedAnime = list
         return list
@@ -111,14 +141,7 @@ object Storage {
         cachedAnime = copy
         invalidateDerivedCaches()
         val array = JSONArray()
-        copy.forEach { anime ->
-            val obj = JSONObject()
-            obj.put("id", anime.id)
-            obj.put("title", anime.title)
-            obj.put("genres", JSONArray(anime.genres))
-            obj.put("cover", anime.coverUrl)
-            array.put(obj)
-        }
+        copy.forEach { array.put(encodeAnime(it)) }
         prefs(context).edit().putString("anime_v2", array.toString()).apply()
     }
 
@@ -130,6 +153,16 @@ object Storage {
         list.add(anime)
         saveAnime(context, list)
         return true
+    }
+
+    @Synchronized
+    fun updateAnimeReview(context: Context, animeId: Int, score: Double?, note: String?) {
+        val cleanScore = score?.let { (it * 10.0).roundToInt().coerceIn(0, 100) / 10.0 }
+        val cleanNote = note?.trim()?.ifBlank { null }
+        val updated = getAnime(context).map { a ->
+            if (a.id == animeId) a.copy(score = cleanScore, note = cleanNote) else a
+        }
+        saveAnime(context, updated)
     }
 
     // ---------- Release years (AniList id -> year the anime came out) ----------
@@ -289,22 +322,14 @@ object Storage {
 
         val root = JSONObject()
         root.put("app", "SLATE")
-        root.put("schemaVersion", 1)
+        root.put("schemaVersion", 2)
         root.put(
             "exportedAt",
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
         )
 
         val animeArr = JSONArray()
-        animeList.forEach { a ->
-            animeArr.put(
-                JSONObject()
-                    .put("id", a.id)
-                    .put("title", a.title)
-                    .put("genres", JSONArray(a.genres))
-                    .put("cover", a.coverUrl)
-            )
-        }
+        animeList.forEach { animeArr.put(encodeAnime(it)) }
         root.put("anime", animeArr)
 
         val yearsObj = JSONObject()
@@ -358,20 +383,7 @@ object Storage {
         val animeArr = root.getJSONArray("anime")
         val animeList = ArrayList<Anime>(animeArr.length())
         for (i in 0 until animeArr.length()) {
-            val obj = animeArr.getJSONObject(i)
-            val genresArr = obj.optJSONArray("genres") ?: JSONArray()
-            val genres = ArrayList<String>(genresArr.length())
-            for (g in 0 until genresArr.length()) {
-                genres.add(genresArr.getString(g))
-            }
-            animeList.add(
-                Anime(
-                    id = obj.getInt("id"),
-                    title = obj.getString("title"),
-                    genres = genres,
-                    coverUrl = obj.optString("cover", "")
-                )
-            )
+            animeList.add(decodeAnime(animeArr.getJSONObject(i)))
         }
 
         val yearsMap = HashMap<Int, Int>()
@@ -440,15 +452,7 @@ object Storage {
         val editor = prefs(context).edit().clear()
 
         val animeArr = JSONArray()
-        backup.anime.forEach { a ->
-            animeArr.put(
-                JSONObject()
-                    .put("id", a.id)
-                    .put("title", a.title)
-                    .put("genres", JSONArray(a.genres))
-                    .put("cover", a.coverUrl)
-            )
-        }
+        backup.anime.forEach { animeArr.put(encodeAnime(it)) }
         editor.putString("anime_v2", animeArr.toString())
 
         val yearsObj = JSONObject()
@@ -471,7 +475,6 @@ object Storage {
 
         editor.commit()
 
-        // Rebuild in-memory caches cleanly in one pass
         cachedAnime = null
         cachedYears = null
         invalidateDerivedCaches()
