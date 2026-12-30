@@ -123,6 +123,15 @@ class CategoriesActivity : AppCompatActivity() {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             finish()
         }
+
+        val hofBtn = findViewById<View>(R.id.hallOfFameButton)
+        Motion.bindPress(hofBtn, 0.985f)
+        hofBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            val intent = Intent(this, HallOfFameActivity::class.java)
+            intent.putExtra("year", year)
+            startActivity(intent)
+        }
     }
 
     override fun onResume() {

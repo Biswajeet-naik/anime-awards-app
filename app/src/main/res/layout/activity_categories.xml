@@ -350,14 +350,37 @@
             android:layout_height="1dp"
             android:background="@color/ed_line" />
 
-        <Button
-            android:id="@+id/backButton"
-            style="@style/Ed.Action"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="@drawable/bg_brutalist_touch"
-            android:gravity="center"
-            android:text="[ DIR_LOCAL_DB ]"
-            android:textColor="@color/ed_ivory" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/backButton"
+                style="@style/Ed.Action"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_brutalist_touch"
+                android:gravity="center"
+                android:text="[ DIR_LOCAL_DB ]"
+                android:textColor="@color/ed_ivory" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/ed_line" />
+
+            <Button
+                android:id="@+id/hallOfFameButton"
+                style="@style/Ed.Action"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_brutalist_touch"
+                android:gravity="center"
+                android:text="[ HALL OF FAME ]"
+                android:textColor="@color/te_orange" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

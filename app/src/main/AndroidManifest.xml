@@ -35,5 +35,9 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false" />
 
+        <activity
+            android:name=".HallOfFameActivity"
+            android:exported="false" />
+
     </application>
 </manifest>
