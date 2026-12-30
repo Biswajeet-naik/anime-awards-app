@@ -164,7 +164,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         category = intent.getStringExtra("category") ?: "Award"
         year = intent.getIntExtra("year", Storage.currentYear())
         number = intent.getIntExtra("number", -1)
-        genre = Storage.GENRE_CATEGORIES[category]
+        genre = Storage.getGenreForCategory(this, category)
 
         val yearAnime = Storage.getAnimeForYear(this, year)
         allAnime = if (genre != null) {

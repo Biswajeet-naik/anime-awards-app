@@ -25,13 +25,13 @@ data class ParsedBackup(
     val releaseYears: Map<Int, Int>,
     val nomineesByYear: Map<Int, Map<String, List<Int>>>,
     val winnersByYear: Map<Int, Map<String, Int>>,
-    val awardNotesByYear: Map<Int, Map<String, Map<Int, String>>> = emptyMap()
+    val awardNotesByYear: Map<Int, Map<String, Map<Int, String>>> = emptyMap(),
+    val categories: List<Category>? = null
 )
 
 object Storage {
 
-    // To add a category, add one line here. To remove one, delete its line.
-    val ALL_CATEGORIES = listOf(
+    val DEFAULT_CATEGORIES = listOf(
         Category("Best Opening"),
         Category("Best Ending"),
         Category("Best Character"),
@@ -49,18 +49,39 @@ object Storage {
         Category("Anime of the Year")
     )
 
-    val CATEGORIES: List<String> = ALL_CATEGORIES.map { it.name }
+    val AVAILABLE_GENRES = listOf(
+        "Action",
+        "Adventure",
+        "Comedy",
+        "Drama",
+        "Fantasy",
+        "Horror",
+        "Mecha",
+        "Music",
+        "Mystery",
+        "Psychological",
+        "Romance",
+        "Sci-Fi",
+        "Slice of Life",
+        "Sports",
+        "Supernatural",
+        "Thriller"
+    )
 
-    // Categories that fill themselves from the anime's genres.
+    // Kept for compatibility with any static references.
+    val ALL_CATEGORIES: List<Category> = DEFAULT_CATEGORIES
+    val CATEGORIES: List<String> = DEFAULT_CATEGORIES.map { it.name }
     val GENRE_CATEGORIES: Map<String, String> =
-        ALL_CATEGORIES.mapNotNull { c -> c.genre?.let { c.name to it } }.toMap()
+        DEFAULT_CATEGORIES.mapNotNull { c -> c.genre?.let { c.name to it } }.toMap()
 
     // Picks you made before years existed are treated as this year's.
     private const val LEGACY_YEAR = 2026
+    private const val KEY_CUSTOM_CATEGORIES = "custom_categories_v1"
 
     // In-memory caches so UI screens never re-parse JSON repeatedly on the main thread.
     @Volatile private var cachedAnime: List<Anime>? = null
     @Volatile private var cachedYears: Map<Int, Int>? = null
+    @Volatile private var cachedCategories: List<Category>? = null
     private val cachedAnimeByYear = mutableMapOf<Int, List<Anime>>()
     private val cachedYearIds = mutableMapOf<Int, Set<Int>>()
     private val cachedNominees = mutableMapOf<String, List<Int>>()
@@ -79,6 +100,77 @@ object Storage {
         cachedNominees.clear()
         cachedWinners.clear()
         cachedAwardNotes.clear()
+    }
+
+    // ---------- Custom award categories ----------
+
+    @Synchronized
+    fun getCategories(context: Context): List<Category> {
+        cachedCategories?.let { return it }
+        val json = prefs(context).getString(KEY_CUSTOM_CATEGORIES, null)
+            ?: return DEFAULT_CATEGORIES.also { cachedCategories = it }
+        return try {
+            val arr = JSONArray(json)
+            val list = ArrayList<Category>(arr.length())
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                val name = obj.optString("name", "").trim()
+                if (name.isEmpty()) continue
+                val genre = if (obj.has("genre") && !obj.isNull("genre")) {
+                    obj.optString("genre", "").trim().ifBlank { null }
+                } else {
+                    null
+                }
+                list.add(Category(name, genre))
+            }
+            val result = if (list.isEmpty()) DEFAULT_CATEGORIES else list
+            cachedCategories = result
+            result
+        } catch (_: Exception) {
+            DEFAULT_CATEGORIES.also { cachedCategories = it }
+        }
+    }
+
+    @Synchronized
+    fun saveCategories(context: Context, list: List<Category>) {
+        val copy = list.toList()
+        cachedCategories = copy
+        val arr = JSONArray()
+        copy.forEach { c ->
+            val obj = JSONObject().put("name", c.name)
+            if (!c.genre.isNullOrBlank()) obj.put("genre", c.genre)
+            arr.put(obj)
+        }
+        prefs(context).edit().putString(KEY_CUSTOM_CATEGORIES, arr.toString()).apply()
+    }
+
+    @Synchronized
+    fun addCategory(context: Context, name: String, genre: String?): Boolean {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty()) return false
+        val current = getCategories(context).toMutableList()
+        if (current.any { it.name.equals(cleanName, ignoreCase = true) }) return false
+        current.add(Category(cleanName, genre?.trim()?.ifBlank { null }))
+        saveCategories(context, current)
+        return true
+    }
+
+    @Synchronized
+    fun removeCategory(context: Context, name: String) {
+        val current = getCategories(context).filterNot { it.name == name }
+        if (current.isEmpty()) return
+        saveCategories(context, current)
+    }
+
+    @Synchronized
+    fun resetDefaultCategories(context: Context) {
+        cachedCategories = DEFAULT_CATEGORIES
+        prefs(context).edit().remove(KEY_CUSTOM_CATEGORIES).apply()
+    }
+
+    @Synchronized
+    fun getGenreForCategory(context: Context, categoryName: String): String? {
+        return getCategories(context).firstOrNull { it.name == categoryName }?.genre
     }
 
     private fun encodeAnime(anime: Anime): JSONObject {
@@ -320,6 +412,7 @@ object Storage {
     fun exportBackupJson(context: Context): Pair<String, BackupSummary> {
         val animeList = getAnime(context)
         val yearsMap = getYears(context)
+        val activeCategories = getCategories(context)
         val allPrefs = prefs(context).all
 
         val nomineesByYear = linkedMapOf<Int, MutableMap<String, List<Int>>>()
@@ -379,7 +472,7 @@ object Storage {
 
         val root = JSONObject()
         root.put("app", "SLATE")
-        root.put("schemaVersion", 3)
+        root.put("schemaVersion", 4)
         root.put(
             "exportedAt",
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
@@ -392,6 +485,14 @@ object Storage {
         val yearsObj = JSONObject()
         yearsMap.forEach { (id, yr) -> yearsObj.put(id.toString(), yr) }
         root.put("releaseYears", yearsObj)
+
+        val catArr = JSONArray()
+        activeCategories.forEach { c ->
+            val obj = JSONObject().put("name", c.name)
+            if (!c.genre.isNullOrBlank()) obj.put("genre", c.genre)
+            catArr.put(obj)
+        }
+        root.put("categories", catArr)
 
         val nomObj = JSONObject()
         nomineesByYear.forEach { (year, cats) ->
@@ -462,6 +563,22 @@ object Storage {
                 val id = k.toIntOrNull()
                 if (id != null) yearsMap[id] = yObj.getInt(k)
             }
+        }
+
+        val parsedCategories: List<Category>? = root.optJSONArray("categories")?.let { arr ->
+            val list = ArrayList<Category>(arr.length())
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val name = obj.optString("name", "").trim()
+                if (name.isEmpty()) continue
+                val genre = if (obj.has("genre") && !obj.isNull("genre")) {
+                    obj.optString("genre", "").trim().ifBlank { null }
+                } else {
+                    null
+                }
+                list.add(Category(name, genre))
+            }
+            list.ifEmpty { null }
         }
 
         val nomineesByYear = linkedMapOf<Int, Map<String, List<Int>>>()
@@ -535,7 +652,8 @@ object Storage {
             releaseYears = yearsMap,
             nomineesByYear = nomineesByYear,
             winnersByYear = winnersByYear,
-            awardNotesByYear = awardNotesByYear
+            awardNotesByYear = awardNotesByYear,
+            categories = parsedCategories
         )
     }
 
@@ -550,6 +668,16 @@ object Storage {
         val yearsObj = JSONObject()
         backup.releaseYears.forEach { (id, yr) -> yearsObj.put(id.toString(), yr) }
         editor.putString("release_years", yearsObj.toString())
+
+        backup.categories?.let { cats ->
+            val catArr = JSONArray()
+            cats.forEach { c ->
+                val obj = JSONObject().put("name", c.name)
+                if (!c.genre.isNullOrBlank()) obj.put("genre", c.genre)
+                catArr.put(obj)
+            }
+            editor.putString(KEY_CUSTOM_CATEGORIES, catArr.toString())
+        }
 
         backup.nomineesByYear.forEach { (year, cats) ->
             cats.forEach { (cat, ids) ->
@@ -577,9 +705,11 @@ object Storage {
 
         cachedAnime = null
         cachedYears = null
+        cachedCategories = null
         invalidateDerivedCaches()
         getAnime(context)
         getYears(context)
+        getCategories(context)
     }
 
     private fun parseIntArray(json: String): List<Int> {

@@ -17,7 +17,8 @@ data class CategoryRow(val name: String, val winner: Anime?)
 
 class CategoryAdapter(
     private val items: List<CategoryRow>,
-    private val onClick: (String) -> Unit
+    private val onClick: (String) -> Unit,
+    private val onLongClick: ((String) -> Unit)? = null
 ) : RecyclerView.Adapter<CategoryAdapter.ViewHolder>() {
 
     private var pendingEntrance = 0
@@ -85,6 +86,13 @@ class CategoryAdapter(
         holder.itemView.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             onClick(row.name)
+        }
+
+        holder.itemView.setOnLongClickListener {
+            if (onLongClick == null) return@setOnLongClickListener false
+            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            onLongClick.invoke(row.name)
+            true
         }
 
         holder.itemView.setOnTouchListener { v, event ->

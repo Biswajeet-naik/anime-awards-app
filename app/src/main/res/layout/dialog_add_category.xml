@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="20dp"
+    android:background="@color/ed_charcoal"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CUSTOM CATEGORY"
+            android:textColor="@color/ed_muted" />
+
+        <TextView
+            style="@style/Ed.Display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="NEW AWARD"
+            android:textColor="@color/te_orange"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CATEGORY NAME"
+            android:textColor="@color/ed_muted" />
+
+        <EditText
+            android:id="@+id/newCategoryName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_ed_border"
+            android:hint="e.g. Best Fight, Best Episode..."
+            android:imeOptions="actionDone"
+            android:inputType="textCapWords"
+            android:maxLength="40"
+            android:minHeight="48dp"
+            android:padding="12dp"
+            android:singleLine="true"
+            android:textColor="@color/ed_ivory"
+            android:textColorHint="@color/ed_dim"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/Ed.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="GENRE FILTER (OPTIONAL)"
+            android:textColor="@color/ed_muted" />
+
+        <TextView
+            android:id="@+id/newCategoryGenrePicker"
+            style="@style/Ed.Display"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_ed_border"
+            android:gravity="center_vertical"
+            android:letterSpacing="0.04"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="MANUAL (ALL ANIME)  ▾"
+            android:textColor="@color/ed_ivory"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/newCategoryError"
+            style="@style/Ed.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/te_orange"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/newCategoryCancel"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_pad"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:text="CANCEL"
+            android:textColor="@color/ed_ivory"
+            android:textSize="14sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/newCategorySave"
+            style="@style/Ed.Display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_te_orange_pad"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:text="ADD"
+            android:textColor="@color/ed_charcoal"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ed_line" />
+</LinearLayout>
