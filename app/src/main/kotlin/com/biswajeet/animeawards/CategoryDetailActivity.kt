@@ -2,44 +2,44 @@ package com.biswajeet.animeawards
 
 import android.app.Dialog
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.view.GestureDetector
-import android.view.MotionEvent
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.C
-import android.content.pm.ActivityInfo
-import android.widget.FrameLayout
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import android.os.Handler
 import android.os.Looper
+import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.annotation.OptIn
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.PlayerView
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
 class CategoryDetailActivity : AppCompatActivity() {
 
@@ -87,7 +87,7 @@ class CategoryDetailActivity : AppCompatActivity() {
     private val hideHudAction = Runnable {
         if (isFullscreen) landscapeHud.visibility = View.GONE
     }
-    
+
     private var player: ExoPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
     private val updateProgressAction = object : Runnable {
@@ -99,12 +99,12 @@ class CategoryDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
         val charcoal = ContextCompat.getColor(this, R.color.ed_charcoal)
         window.setBackgroundDrawable(ColorDrawable(charcoal))
         window.statusBarColor = charcoal
         window.navigationBarColor = charcoal
-        
+
         setContentView(R.layout.activity_category_detail)
 
         val root: View = findViewById(R.id.detailRoot)
@@ -112,7 +112,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         val recycler: RecyclerView = findViewById(R.id.animeChoiceList)
         recycler.setHasFixedSize(true)
         recycler.setItemViewCacheSize(20)
-        
+
         playerSheet = findViewById(R.id.playerSheet)
         videoContainer = findViewById(R.id.videoContainer)
         portraitDeck = findViewById(R.id.portraitDeck)
@@ -189,25 +189,23 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.layoutManager = grid
         recycler.adapter = adapter
 
-        findViewById<View>(R.id.backButton).setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-finish() }
-
-        btnPlayPause.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-if (player?.isPlaying == true) player?.pause() else player?.play()
+        findViewById<View>(R.id.backButton).setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            finish()
         }
-        
+
         btnClosePlayer.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             hidePlayerSheet()
         }
 
         btnRewind.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             player?.let { p -> p.seekTo((p.currentPosition - 10_000L).coerceAtLeast(0L)) }
         }
 
         btnForward.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             player?.let { p ->
                 val maxPos = if (p.duration > 0) p.duration else Long.MAX_VALUE
                 p.seekTo((p.currentPosition + 10_000L).coerceAtMost(maxPos))
@@ -225,7 +223,7 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
                         val bucket = (target / 5_000L).toInt()
                         if (bucket != lastScrubBucket) {
                             lastScrubBucket = bucket
-                            seekBar?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            seekBar?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         }
                     }
                 }
@@ -257,7 +255,7 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
                         val bucket = (target / 5_000L).toInt()
                         if (bucket != lastScrubBucket) {
                             lastScrubBucket = bucket
-                            seekBar?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            seekBar?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         }
                     }
                 }
@@ -273,34 +271,34 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
         })
 
         btnFullscreen.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             enterFullscreen()
         }
 
         fsBtnExit.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             exitFullscreen()
         }
 
         btnPlayPause.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             if (player?.isPlaying == true) player?.pause() else player?.play()
         }
 
         fsBtnPlayPause.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             if (player?.isPlaying == true) player?.pause() else player?.play()
             scheduleHudHide()
         }
 
         fsBtnRewind.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             player?.let { p -> p.seekTo((p.currentPosition - 10_000L).coerceAtLeast(0L)) }
             scheduleHudHide()
         }
 
         fsBtnForward.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             player?.let { p ->
                 val maxPos = if (p.duration > 0) p.duration else Long.MAX_VALUE
                 p.seekTo((p.currentPosition + 10_000L).coerceAtMost(maxPos))
@@ -324,7 +322,7 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 val isLeft = e.x < (videoContainer.width / 2f)
-                videoContainer.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                videoContainer.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 player?.let { p ->
                     if (isLeft) {
                         p.seekTo((p.currentPosition - 10_000L).coerceAtLeast(0L))
@@ -357,6 +355,7 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
         val eligibleIds = allAnime.map { it.id }.toSet()
         val nominees = Storage.getNominees(this, category, year).filter { it in eligibleIds }
         val winner = Storage.getWinner(this, category, year)?.takeIf { it.id in eligibleIds }
+        val notes = Storage.getAwardNotes(this, category, year)
         val g = genre
 
         fun rank(anime: Anime): Int = when {
@@ -370,19 +369,20 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
 
         items.clear()
         items.add(CatItem.Header(year, number, category, nominees.size, allAnime.size))
-        items.add(CatItem.Winner(winner))
+        items.add(CatItem.Winner(winner, winner?.let { notes[it.id] }))
 
         val hint = when {
             allAnime.isEmpty() -> if (g != null) "No $g anime from $year in your list yet." else "No anime from $year in your list yet."
-            g != null -> "Tap an anime from $year to nominate it or pick the winner."
-            else -> "Tap an anime from $year to nominate it or pick the winner."
+            else -> "Tap an anime from $year to nominate, add a note, or pick the winner."
         }
         items.add(CatItem.Note(hint))
 
         val nomineeAnime = sorted.filter { rank(it) == 1 }
         if (nomineeAnime.isNotEmpty()) {
             items.add(CatItem.Section(if (winner != null) "Other nominees" else "Nominees", nomineeAnime.size))
-            nomineeAnime.forEachIndexed { i, anime -> items.add(CatItem.Tile(NomineeRow(anime, 1, ""), i + 1)) }
+            nomineeAnime.forEachIndexed { i, anime ->
+                items.add(CatItem.Tile(NomineeRow(anime, 1, "", notes[anime.id]), i + 1))
+            }
         }
 
         val rest = sorted.filter { rank(it) >= 2 }
@@ -391,10 +391,52 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
             rest.forEach { anime ->
                 val r = rank(anime)
                 val label = if (r == 2) (g ?: "") else ""
-                items.add(CatItem.Tile(NomineeRow(anime, r, label), 0))
+                items.add(CatItem.Tile(NomineeRow(anime, r, label, notes[anime.id]), 0))
             }
         }
         adapter.notifyDataSetChanged()
+    }
+
+    private fun showAwardNoteDialog(anime: Anime) {
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_award_note)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        val kicker = dialog.findViewById<TextView>(R.id.awardNoteKicker)
+        val title = dialog.findViewById<TextView>(R.id.awardNoteTitle)
+        val input = dialog.findViewById<EditText>(R.id.awardNoteInput)
+        val clearBtn = dialog.findViewById<TextView>(R.id.awardNoteClear)
+        val cancelBtn = dialog.findViewById<TextView>(R.id.awardNoteCancel)
+        val saveBtn = dialog.findViewById<TextView>(R.id.awardNoteSave)
+
+        val existing = Storage.getAwardNote(this, category, anime.id, year) ?: ""
+        kicker.text = "${category.uppercase()} / $year"
+        title.text = anime.title.uppercase()
+        input.setText(existing)
+        input.setSelection(input.text.length)
+
+        clearBtn.alpha = if (existing.isNotEmpty()) 1f else 0.35f
+        clearBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            Storage.setAwardNote(this, category, anime.id, null, year)
+            dialog.dismiss()
+            refresh()
+        }
+
+        cancelBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            dialog.dismiss()
+        }
+
+        saveBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            Storage.setAwardNote(this, category, anime.id, input.text.toString(), year)
+            dialog.dismiss()
+            refresh()
+        }
+
+        dialog.show()
     }
 
     private fun showOptions(anime: Anime) {
@@ -402,16 +444,18 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
         val isWinner = winner?.id == anime.id
         val nominees = Storage.getNominees(this, category, year).toMutableList()
         val isNominee = anime.id in nominees
+        val hasNote = !Storage.getAwardNote(this, category, anime.id, year).isNullOrBlank()
 
         val hasMedia = category.contains("Opening", ignoreCase = true) || category.contains("Ending", ignoreCase = true)
         val options = mutableListOf<String>()
-        
+
         if (hasMedia) {
             options.add("PLAY TRACK (ARCHIVE)")
             options.add("SEARCH YOUTUBE")
         }
         options.add(if (isNominee) "REMOVE NOMINATION" else "NOMINATE")
         options.add(if (isWinner) "REMOVE WINNER" else "MAKE WINNER")
+        options.add(if (hasNote) "EDIT AWARD NOTE" else "ADD AWARD NOTE")
         options.add("CANCEL")
 
         val dialog = Dialog(this)
@@ -431,9 +475,10 @@ if (player?.isPlaying == true) player?.pause() else player?.play()
             btn.letterSpacing = 0.05f
             btn.setPadding(56, 48, 56, 48)
             btn.background = ContextCompat.getDrawable(this, R.drawable.bg_brutalist_touch)
-            
-            btn.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-dialog.dismiss()
+
+            btn.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
                         Toast.makeText(this, "EXTRACTING STREAM...", Toast.LENGTH_SHORT).show()
@@ -446,15 +491,12 @@ dialog.dismiss()
                     "SEARCH YOUTUBE" -> {
                         val suffix = if (category.contains("Ending", ignoreCase = true)) "ending" else "opening"
                         val query = "${anime.title} anime $suffix"
-                        
+
                         try {
-                            // The custom scheme bypasses domain verification and hooks directly into Modded APKs
                             val uri = Uri.parse("vnd.youtube://results?search_query=" + Uri.encode(query))
                             val intent = Intent(Intent.ACTION_VIEW, uri)
-                            // Force Android to show the App Chooser if multiple YouTube variants intercept the scheme
                             startActivity(Intent.createChooser(intent, "Open via..."))
                         } catch (e: Exception) {
-                            // Fallback to web browser if both are missing
                             val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)))
                             startActivity(webIntent)
                         }
@@ -475,16 +517,19 @@ dialog.dismiss()
                         refresh()
                     }
                     "MAKE WINNER" -> {
-                        it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                        it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                         if (!isNominee) nominees.add(anime.id)
                         Storage.saveNominees(this, category, nominees, year)
                         Storage.setWinner(this, category, anime.id, year)
                         refresh()
                     }
+                    "ADD AWARD NOTE", "EDIT AWARD NOTE" -> {
+                        showAwardNoteDialog(anime)
+                    }
                 }
             }
             container.addView(btn)
-            
+
             if (opt != options.last()) {
                 val line = View(this)
                 line.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
@@ -500,17 +545,17 @@ dialog.dismiss()
         errDialog.setContentView(R.layout.dialog_brutalist_menu)
         errDialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
         errDialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        
+
         errDialog.findViewById<TextView>(R.id.menuTitle).text = "SERVER OUTAGE"
         errDialog.findViewById<TextView>(R.id.menuTitle).setTextColor(ContextCompat.getColor(this, R.color.ed_dim))
-        
+
         val msg = TextView(this)
         msg.text = message
         msg.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
         msg.textSize = 14f
         msg.typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
         msg.setPadding(56, 48, 56, 48)
-        
+
         errDialog.findViewById<LinearLayout>(R.id.menuOptions).addView(msg)
         errDialog.show()
     }
@@ -520,7 +565,7 @@ dialog.dismiss()
 
         playerSheet.visibility = View.VISIBLE
         playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
-        
+
         playerSheet.animate()
             .translationY(0f)
             .setDuration(400)
@@ -532,7 +577,7 @@ dialog.dismiss()
         fsTrackName.text = upperTitle
         currentQualityTag = qualityTag
         telemetrySpec.text = "$currentQualityTag  •  BUF 0%"
-        
+
         if (player == null) {
             val loadControl = DefaultLoadControl.Builder()
                 .setBufferDurationsMs(45_000, 120_000, 3_000, 5_000)
@@ -575,17 +620,17 @@ dialog.dismiss()
         playerSheet.setOnTouchListener { v, event ->
             if (isFullscreen) return@setOnTouchListener false
             when (event.action) {
-                android.view.MotionEvent.ACTION_DOWN -> {
+                MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
-                    v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     true
                 }
-                android.view.MotionEvent.ACTION_MOVE -> {
+                MotionEvent.ACTION_MOVE -> {
                     val dy = event.rawY - startY
                     if (dy > 0) playerSheet.translationY = dy
                     true
                 }
-                android.view.MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP -> {
                     if (playerSheet.translationY > 250f) {
                         hidePlayerSheet()
                     } else {
@@ -596,7 +641,6 @@ dialog.dismiss()
                 else -> false
             }
         }
-
     }
 
     private fun hidePlayerSheet() {
@@ -690,7 +734,6 @@ dialog.dismiss()
         findViewById<View>(R.id.detailRoot).setPadding(0, savedTopInset, 0, 0)
         playerSheet.setPadding(0, 0, 0, savedBottomInset)
 
-
         val vp = videoContainer.layoutParams
         vp.height = portraitVideoHeight
         videoContainer.layoutParams = vp
@@ -748,7 +791,6 @@ dialog.dismiss()
         val s = totalSec % 60
         return String.format("%02d:%02d", m, s)
     }
-
 
     override fun onDestroy() {
         super.onDestroy()

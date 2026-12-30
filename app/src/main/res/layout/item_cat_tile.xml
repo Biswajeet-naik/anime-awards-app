@@ -62,6 +62,17 @@
             android:textAllCaps="true"
             android:textColor="@color/ed_ivory"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tileNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#C9C5BC"
+            android:textSize="11sp"
+            android:visibility="gone" />
     </LinearLayout>
 
 </LinearLayout>

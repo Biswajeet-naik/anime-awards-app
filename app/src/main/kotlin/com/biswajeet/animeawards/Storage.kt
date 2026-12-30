@@ -24,7 +24,8 @@ data class ParsedBackup(
     val anime: List<Anime>,
     val releaseYears: Map<Int, Int>,
     val nomineesByYear: Map<Int, Map<String, List<Int>>>,
-    val winnersByYear: Map<Int, Map<String, Int>>
+    val winnersByYear: Map<Int, Map<String, Int>>,
+    val awardNotesByYear: Map<Int, Map<String, Map<Int, String>>> = emptyMap()
 )
 
 object Storage {
@@ -64,6 +65,7 @@ object Storage {
     private val cachedYearIds = mutableMapOf<Int, Set<Int>>()
     private val cachedNominees = mutableMapOf<String, List<Int>>()
     private val cachedWinners = mutableMapOf<String, Int>()
+    private val cachedAwardNotes = mutableMapOf<String, Map<Int, String>>()
 
     fun currentYear(): Int = Calendar.getInstance().get(Calendar.YEAR)
 
@@ -76,6 +78,7 @@ object Storage {
         cachedYearIds.clear()
         cachedNominees.clear()
         cachedWinners.clear()
+        cachedAwardNotes.clear()
     }
 
     private fun encodeAnime(anime: Anime): JSONObject {
@@ -214,13 +217,16 @@ object Storage {
         return (years + currentYear()).distinct().sortedDescending()
     }
 
-    // ---------- Nominees and winners (saved per year) ----------
+    // ---------- Nominees, winners, and category notes (saved per year) ----------
 
     private fun nomineesKey(category: String, year: Int) =
         if (year == LEGACY_YEAR) "nominees2_$category" else "nominees3_${year}_$category"
 
     private fun winnerKey(category: String, year: Int) =
         if (year == LEGACY_YEAR) "winner2_$category" else "winner3_${year}_$category"
+
+    private fun awardNotesKey(category: String, year: Int) =
+        "award_notes_${year}_$category"
 
     @Synchronized
     fun getNominees(context: Context, category: String, year: Int = currentYear()): List<Int> {
@@ -270,6 +276,44 @@ object Storage {
         editor.apply()
     }
 
+    @Synchronized
+    fun getAwardNotes(context: Context, category: String, year: Int = currentYear()): Map<Int, String> {
+        val key = awardNotesKey(category, year)
+        cachedAwardNotes[key]?.let { return it }
+        val raw = prefs(context).getString(key, null)
+            ?: return emptyMap<Int, String>().also { cachedAwardNotes[key] = it }
+        val parsed = parseNoteMap(raw)
+        cachedAwardNotes[key] = parsed
+        return parsed
+    }
+
+    @Synchronized
+    fun getAwardNote(context: Context, category: String, animeId: Int, year: Int = currentYear()): String? {
+        return getAwardNotes(context, category, year)[animeId]
+    }
+
+    @Synchronized
+    fun setAwardNote(context: Context, category: String, animeId: Int, note: String?, year: Int = currentYear()) {
+        val key = awardNotesKey(category, year)
+        val current = getAwardNotes(context, category, year).toMutableMap()
+        val clean = note?.trim()?.ifBlank { null }
+        if (clean == null) {
+            current.remove(animeId)
+        } else {
+            current[animeId] = clean
+        }
+        cachedAwardNotes[key] = current.toMap()
+        val editor = prefs(context).edit()
+        if (current.isEmpty()) {
+            editor.remove(key)
+        } else {
+            val obj = JSONObject()
+            current.forEach { (id, text) -> obj.put(id.toString(), text) }
+            editor.putString(key, obj.toString())
+        }
+        editor.apply()
+    }
+
     // ---------- Portable Local JSON Vault (Backup & Restore) ----------
 
     @Synchronized
@@ -280,6 +324,7 @@ object Storage {
 
         val nomineesByYear = linkedMapOf<Int, MutableMap<String, List<Int>>>()
         val winnersByYear = linkedMapOf<Int, MutableMap<String, Int>>()
+        val awardNotesByYear = linkedMapOf<Int, MutableMap<String, Map<Int, String>>>()
 
         for ((key, value) in allPrefs) {
             when {
@@ -317,12 +362,24 @@ object Storage {
                         }
                     }
                 }
+                key.startsWith("award_notes_") && value is String -> {
+                    val rest = key.removePrefix("award_notes_")
+                    val sep = rest.indexOf('_')
+                    if (sep > 0) {
+                        val year = rest.substring(0, sep).toIntOrNull()
+                        val cat = rest.substring(sep + 1)
+                        val noteMap = parseNoteMap(value)
+                        if (year != null && noteMap.isNotEmpty()) {
+                            awardNotesByYear.getOrPut(year) { linkedMapOf() }[cat] = noteMap
+                        }
+                    }
+                }
             }
         }
 
         val root = JSONObject()
         root.put("app", "SLATE")
-        root.put("schemaVersion", 2)
+        root.put("schemaVersion", 3)
         root.put(
             "exportedAt",
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
@@ -360,10 +417,23 @@ object Storage {
         }
         root.put("winners", winObj)
 
+        val notesObj = JSONObject()
+        awardNotesByYear.forEach { (year, cats) ->
+            val catObj = JSONObject()
+            cats.forEach { (cat, noteMap) ->
+                val animeNotesObj = JSONObject()
+                noteMap.forEach { (id, text) -> animeNotesObj.put(id.toString(), text) }
+                catObj.put(cat, animeNotesObj)
+            }
+            notesObj.put(year.toString(), catObj)
+        }
+        root.put("awardNotes", notesObj)
+
         val distinctYears = buildSet {
             yearsMap.values.filter { it > 0 }.forEach { add(it) }
             addAll(nomineesByYear.keys)
             addAll(winnersByYear.keys)
+            addAll(awardNotesByYear.keys)
         }
 
         val summary = BackupSummary(
@@ -428,10 +498,31 @@ object Storage {
             }
         }
 
+        val awardNotesByYear = linkedMapOf<Int, Map<String, Map<Int, String>>>()
+        root.optJSONObject("awardNotes")?.let { anObj ->
+            anObj.keys().forEach { yKey ->
+                val year = yKey.toIntOrNull() ?: return@forEach
+                val catsObj = anObj.optJSONObject(yKey) ?: return@forEach
+                val catMap = linkedMapOf<String, Map<Int, String>>()
+                catsObj.keys().forEach { cat ->
+                    val animeNotesObj = catsObj.optJSONObject(cat) ?: return@forEach
+                    val map = linkedMapOf<Int, String>()
+                    animeNotesObj.keys().forEach { idKey ->
+                        val id = idKey.toIntOrNull() ?: return@forEach
+                        val text = animeNotesObj.optString(idKey, "").trim()
+                        if (text.isNotEmpty()) map[id] = text
+                    }
+                    if (map.isNotEmpty()) catMap[cat] = map
+                }
+                if (catMap.isNotEmpty()) awardNotesByYear[year] = catMap
+            }
+        }
+
         val distinctYears = buildSet {
             yearsMap.values.filter { it > 0 }.forEach { add(it) }
             addAll(nomineesByYear.keys)
             addAll(winnersByYear.keys)
+            addAll(awardNotesByYear.keys)
         }
 
         return ParsedBackup(
@@ -443,7 +534,8 @@ object Storage {
             anime = animeList,
             releaseYears = yearsMap,
             nomineesByYear = nomineesByYear,
-            winnersByYear = winnersByYear
+            winnersByYear = winnersByYear,
+            awardNotesByYear = awardNotesByYear
         )
     }
 
@@ -473,6 +565,14 @@ object Storage {
             }
         }
 
+        backup.awardNotesByYear.forEach { (year, cats) ->
+            cats.forEach { (cat, noteMap) ->
+                val obj = JSONObject()
+                noteMap.forEach { (id, text) -> obj.put(id.toString(), text) }
+                editor.putString(awardNotesKey(cat, year), obj.toString())
+            }
+        }
+
         editor.commit()
 
         cachedAnime = null
@@ -488,6 +588,21 @@ object Storage {
             List(arr.length()) { arr.getInt(it) }
         } catch (_: Exception) {
             emptyList()
+        }
+    }
+
+    private fun parseNoteMap(json: String): Map<Int, String> {
+        return try {
+            val obj = JSONObject(json)
+            val map = linkedMapOf<Int, String>()
+            obj.keys().forEach { k ->
+                val id = k.toIntOrNull() ?: return@forEach
+                val text = obj.optString(k, "").trim()
+                if (text.isNotEmpty()) map[id] = text
+            }
+            map
+        } catch (_: Exception) {
+            emptyMap()
         }
     }
 }

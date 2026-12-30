@@ -14,7 +14,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 
 // rank: 0 = winner, 1 = nominee, 2 = genre match, 3 = everything else
-data class NomineeRow(val anime: Anime, val rank: Int, val label: String)
+data class NomineeRow(
+    val anime: Anime,
+    val rank: Int,
+    val label: String,
+    val note: String? = null
+)
 
 sealed class CatItem {
     data class Header(
@@ -25,7 +30,7 @@ sealed class CatItem {
         val total: Int
     ) : CatItem()
 
-    data class Winner(val anime: Anime?) : CatItem()
+    data class Winner(val anime: Anime?, val note: String? = null) : CatItem()
     data class Section(val label: String, val count: Int) : CatItem()
     data class Note(val text: String) : CatItem()
     data class Tile(val row: NomineeRow, val index: Int) : CatItem()
@@ -103,6 +108,7 @@ class NomineeAdapter(
                 val shade = v.findViewById<View>(R.id.winnerShade)
                 val label = v.findViewById<TextView>(R.id.winnerLabel)
                 val title = v.findViewById<TextView>(R.id.winnerTitle)
+                val note = v.findViewById<TextView>(R.id.winnerNote)
                 val remove = v.findViewById<TextView>(R.id.winnerRemove)
                 val anime = item.anime
 
@@ -116,6 +122,12 @@ class NomineeAdapter(
                     title.text = anime.title
                     title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
                     title.setTextColor(ContextCompat.getColor(ctx, R.color.ed_ivory))
+                    if (!item.note.isNullOrBlank()) {
+                        note.text = "— ${item.note}"
+                        note.visibility = View.VISIBLE
+                    } else {
+                        note.visibility = View.GONE
+                    }
                     Glide.with(art).load(anime.coverUrl).into(art)
                     v.contentDescription = "Crowned winner: ${anime.title}"
                     applyPressScale(v, true)
@@ -133,6 +145,7 @@ class NomineeAdapter(
                     art.visibility = View.GONE
                     shade.visibility = View.GONE
                     remove.visibility = View.GONE
+                    note.visibility = View.GONE
                     label.text = "No winner yet"
                     label.setTextColor(ContextCompat.getColor(ctx, R.color.ed_muted))
                     title.text = "Tap an anime below"
@@ -176,6 +189,7 @@ class NomineeAdapter(
                 val mark = v.findViewById<TextView>(R.id.tileMark)
                 val label = v.findViewById<TextView>(R.id.tileLabel)
                 val title = v.findViewById<TextView>(R.id.tileTitle)
+                val note = v.findViewById<TextView>(R.id.tileNote)
 
                 v.setBackgroundResource(
                     if (isNominee) R.drawable.bg_cat_tile_nominee else R.drawable.bg_cat_tile
@@ -190,6 +204,12 @@ class NomineeAdapter(
                     )
                 )
                 title.text = row.anime.title
+                if (!row.note.isNullOrBlank()) {
+                    note.text = "— ${row.note}"
+                    note.visibility = View.VISIBLE
+                } else {
+                    note.visibility = View.GONE
+                }
                 Glide.with(poster).load(row.anime.coverUrl).into(poster)
 
                 v.contentDescription =
