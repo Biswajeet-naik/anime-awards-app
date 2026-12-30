@@ -1,13 +1,13 @@
 <resources>
     <style name="Theme.AnimeAwards" parent="Theme.AppCompat.NoActionBar">
-        <item name="colorPrimary">#6750A4</item>
-        <item name="colorPrimaryDark">@color/night_top</item>
-        <item name="colorAccent">#B8A6FF</item>
-        <item name="colorControlNormal">@color/glass_muted</item>
-        <item name="android:windowBackground">@drawable/bg_night</item>
-        <item name="android:statusBarColor">@color/night_top</item>
-        <item name="android:navigationBarColor">@color/night_bottom</item>
-        <item name="android:textColorHint">#8E90B8</item>
+        <item name="colorPrimary">@color/ed_charcoal</item>
+        <item name="colorPrimaryDark">@color/ed_charcoal</item>
+        <item name="colorAccent">@color/te_orange</item>
+        <item name="colorControlNormal">@color/ed_muted</item>
+        <item name="android:windowBackground">@color/ed_charcoal</item>
+        <item name="android:statusBarColor">@color/ed_charcoal</item>
+        <item name="android:navigationBarColor">@color/ed_charcoal</item>
+        <item name="android:textColorHint">@color/ed_dim</item>
         <item name="buttonStyle">@style/Widget.Glass.Button</item>
         <item name="android:windowAnimationStyle">@style/BrutalistTransitions</item>
     </style>
@@ -38,4 +38,8 @@
         <item name="android:activityCloseExitAnimation">@anim/exit_backward</item>
     </style>
 
+    <style name="BrutalistDialogAnim">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
 </resources>

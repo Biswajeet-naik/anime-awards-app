@@ -205,7 +205,9 @@ class CategoryDetailActivity : AppCompatActivity() {
         recycler.layoutManager = grid
         recycler.adapter = adapter
 
-        findViewById<View>(R.id.backButton).setOnClickListener {
+        val backBtn = findViewById<View>(R.id.backButton)
+        Motion.bindPress(backBtn, 0.985f)
+        backBtn.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             finish()
         }
@@ -571,8 +573,7 @@ class CategoryDetailActivity : AppCompatActivity() {
     private fun showAwardNoteDialog(anime: Anime) {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_award_note)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         val kicker = dialog.findViewById<TextView>(R.id.awardNoteKicker)
         val title = dialog.findViewById<TextView>(R.id.awardNoteTitle)
@@ -631,8 +632,7 @@ class CategoryDetailActivity : AppCompatActivity() {
 
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = anime.title
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -687,6 +687,7 @@ class CategoryDetailActivity : AppCompatActivity() {
                         if (!isNominee) nominees.add(anime.id)
                         Storage.saveNominees(this, category, nominees, year)
                         Storage.setWinner(this, category, anime.id, year)
+                        adapter.playCrownReveal()
                         refresh()
                     }
                     "ADD AWARD NOTE", "EDIT AWARD NOTE" -> {

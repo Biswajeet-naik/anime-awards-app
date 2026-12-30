@@ -42,6 +42,12 @@ class NomineeAdapter(
     private val onRemoveWinner: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    private var pendingCrownReveal = false
+
+    fun playCrownReveal() {
+        pendingCrownReveal = true
+    }
+
     private class Holder(view: View) : RecyclerView.ViewHolder(view)
 
     override fun getItemViewType(position: Int): Int = when (items[position]) {
@@ -69,15 +75,7 @@ class NomineeAdapter(
             view.setOnTouchListener(null)
             return
         }
-        view.setOnTouchListener { v, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN ->
-                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
-            }
-            false
-        }
+        Motion.bindPress(view)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -138,6 +136,10 @@ class NomineeAdapter(
                     remove.setOnClickListener {
                         it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         onRemoveWinner()
+                    }
+                    if (pendingCrownReveal) {
+                        pendingCrownReveal = false
+                        Motion.crownReveal(v)
                     }
                 } else {
                     v.setBackgroundResource(R.drawable.bg_cat_empty)

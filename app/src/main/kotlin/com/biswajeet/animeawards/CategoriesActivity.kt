@@ -117,7 +117,9 @@ class CategoriesActivity : AppCompatActivity() {
             showManageCategoriesMenu()
         }
 
-        findViewById<View>(R.id.backButton).setOnClickListener {
+        val backBtn = findViewById<View>(R.id.backButton)
+        Motion.bindPress(backBtn, 0.985f)
+        backBtn.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             finish()
         }
@@ -161,8 +163,7 @@ class CategoriesActivity : AppCompatActivity() {
     private fun showManageCategoriesMenu() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = "CATEGORIES"
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -194,8 +195,7 @@ class CategoriesActivity : AppCompatActivity() {
     private fun showAddCategoryDialog() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_add_category)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         val nameInput = dialog.findViewById<EditText>(R.id.newCategoryName)
         val genrePicker = dialog.findViewById<TextView>(R.id.newCategoryGenrePicker)
@@ -251,8 +251,7 @@ class CategoriesActivity : AppCompatActivity() {
     private fun showGenrePickerDialog(onSelect: (String?) -> Unit) {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = "GENRE FILTER"
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -292,8 +291,7 @@ class CategoriesActivity : AppCompatActivity() {
 
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = "REMOVE CATEGORY"
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -328,8 +326,7 @@ class CategoriesActivity : AppCompatActivity() {
         if (Storage.getCategories(this).size <= 1) return
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = categoryName.uppercase()
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -356,8 +353,7 @@ class CategoriesActivity : AppCompatActivity() {
     private fun confirmResetCategories() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = "RESTORE DEFAULTS?"
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -404,10 +400,10 @@ class CategoriesActivity : AppCompatActivity() {
         val newIndex = (index + step).coerceIn(0, years.size - 1)
         if (years[newIndex] == year) return
         year = years[newIndex]
-        refresh(animate = true)
+        refresh(animate = true, yearFlipDir = step)
     }
 
-    private fun refresh(animate: Boolean = false) {
+    private fun refresh(animate: Boolean = false, yearFlipDir: Int = 0) {
         val years = Storage.yearsAvailable(this)
         if (year !in years) year = Storage.currentYear()
 
@@ -417,8 +413,8 @@ class CategoriesActivity : AppCompatActivity() {
         prevButton.alpha = if (prevButton.isEnabled) 1f else 0.3f
         nextButton.alpha = if (nextButton.isEnabled) 1f else 0.3f
 
-        yearText.text = year.toString()
-        countText.text = Storage.getAnimeForYear(this, year).size.toString()
+        Motion.flipText(yearText, year.toString(), yearFlipDir)
+        Motion.rollInt(countText, Storage.getAnimeForYear(this, year).size, animate)
         countLabel.text = "anime from your list\nreleased in $year"
 
         val activeCategories = Storage.getCategories(this)
@@ -443,7 +439,7 @@ class CategoriesActivity : AppCompatActivity() {
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         winnersText.text = spannable
-        nominationsText.text = String.format("%02d", nominations)
+        Motion.rollInt(nominationsText, nominations, animate) { String.format("%02d", it) }
         categoriesRange.text = String.format("01 — %02d", total)
         winnersProgress.max = total.coerceAtLeast(1)
         winnersProgress.setProgress(winners, true)

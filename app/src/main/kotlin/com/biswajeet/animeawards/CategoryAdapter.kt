@@ -95,15 +95,7 @@ class CategoryAdapter(
             true
         }
 
-        holder.itemView.setOnTouchListener { v, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN ->
-                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
-            }
-            false
-        }
+        Motion.bindPress(holder.itemView)
 
         if (pendingEntrance > 0) {
             pendingEntrance--

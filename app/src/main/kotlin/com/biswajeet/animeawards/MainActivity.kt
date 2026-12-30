@@ -104,12 +104,14 @@ class MainActivity : AppCompatActivity() {
         recycler.setItemViewCacheSize(20)
         recycler.adapter = adapter
 
+        Motion.bindPress(awardsButton, 0.985f)
+
         prevYearButton.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             val i = options.indexOf(selectedYear)
             if (i > 0) {
                 selectedYear = options[i - 1]
-                refresh()
+                refresh(yearFlipDir = -1)
             }
         }
         nextYearButton.setOnClickListener {
@@ -117,7 +119,7 @@ class MainActivity : AppCompatActivity() {
             val i = options.indexOf(selectedYear)
             if (i < options.size - 1) {
                 selectedYear = options[i + 1]
-                refresh()
+                refresh(yearFlipDir = 1)
             }
         }
 
@@ -152,8 +154,7 @@ class MainActivity : AppCompatActivity() {
     private fun showGradeDialog(anime: Anime) {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_grade_anime)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         val titleView = dialog.findViewById<TextView>(R.id.gradeTitle)
         val scoreText = dialog.findViewById<TextView>(R.id.gradeScoreText)
@@ -242,8 +243,7 @@ class MainActivity : AppCompatActivity() {
     private fun showVaultMenu() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = "BACKUP & RESTORE"
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -303,8 +303,7 @@ class MainActivity : AppCompatActivity() {
         val s = parsed.summary
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = "RESTORE BACKUP?"
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -362,8 +361,7 @@ class MainActivity : AppCompatActivity() {
     private fun confirmRemove(anime: Anime) {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_brutalist_menu)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Motion.styleDialog(dialog)
 
         dialog.findViewById<TextView>(R.id.menuTitle).text = anime.title.uppercase()
         val container = dialog.findViewById<LinearLayout>(R.id.menuOptions)
@@ -389,7 +387,7 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private fun refresh() {
+    private fun refresh(yearFlipDir: Int = 0) {
         val years = Storage.yearsAvailable(this).toList().sortedDescending()
         options = listOf(0) + years
         if (selectedYear !in options) selectedYear = 0
@@ -404,7 +402,8 @@ class MainActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
 
         val index = options.indexOf(selectedYear)
-        yearText.text = if (selectedYear == 0) "All" else selectedYear.toString()
+        val yearLabel = if (selectedYear == 0) "All" else selectedYear.toString()
+        Motion.flipText(yearText, yearLabel, yearFlipDir)
         prevYearButton.isEnabled = index > 0
         nextYearButton.isEnabled = index < options.size - 1
         prevYearButton.alpha = if (prevYearButton.isEnabled) 1f else 0.3f
