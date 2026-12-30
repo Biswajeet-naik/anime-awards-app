@@ -19,7 +19,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -63,7 +62,11 @@ class CategoryDetailActivity : AppCompatActivity() {
     private lateinit var btnForward: TextView
     private lateinit var btnFullscreen: TextView
     private lateinit var btnClosePlayer: TextView
+    private lateinit var btnPrevTrack: TextView
+    private lateinit var btnAutoPlay: TextView
+    private lateinit var btnNextTrack: TextView
     private lateinit var telemetryStatus: TextView
+    private lateinit var queuePositionText: TextView
     private lateinit var telemetrySpec: TextView
     private lateinit var seekFlashText: TextView
 
@@ -74,6 +77,7 @@ class CategoryDetailActivity : AppCompatActivity() {
     private lateinit var fsBtnRewind: TextView
     private lateinit var fsBtnPlayPause: TextView
     private lateinit var fsBtnForward: TextView
+    private lateinit var fsBtnNext: TextView
     private lateinit var fsBtnExit: TextView
 
     private var isSeeking = false
@@ -83,6 +87,13 @@ class CategoryDetailActivity : AppCompatActivity() {
     private var savedBottomInset = 0
     private var currentQualityTag = "720P"
     private var lastScrubBucket = -1
+
+    private var playQueue: List<Anime> = emptyList()
+    private var currentQueueIndex = -1
+    private var autoAdvance = true
+    private var playRequestToken = 0
+    private var prefetchedForIndex = -1
+
     private val hideFlashAction = Runnable { seekFlashText.visibility = View.GONE }
     private val hideHudAction = Runnable {
         if (isFullscreen) landscapeHud.visibility = View.GONE
@@ -125,7 +136,11 @@ class CategoryDetailActivity : AppCompatActivity() {
         btnForward = findViewById(R.id.btnForward)
         btnFullscreen = findViewById(R.id.btnFullscreen)
         btnClosePlayer = findViewById(R.id.btnClosePlayer)
+        btnPrevTrack = findViewById(R.id.btnPrevTrack)
+        btnAutoPlay = findViewById(R.id.btnAutoPlay)
+        btnNextTrack = findViewById(R.id.btnNextTrack)
         telemetryStatus = findViewById(R.id.telemetryStatus)
+        queuePositionText = findViewById(R.id.queuePositionText)
         telemetrySpec = findViewById(R.id.telemetrySpec)
         seekFlashText = findViewById(R.id.seekFlashText)
 
@@ -136,6 +151,7 @@ class CategoryDetailActivity : AppCompatActivity() {
         fsBtnRewind = findViewById(R.id.fsBtnRewind)
         fsBtnPlayPause = findViewById(R.id.fsBtnPlayPause)
         fsBtnForward = findViewById(R.id.fsBtnForward)
+        fsBtnNext = findViewById(R.id.fsBtnNext)
         fsBtnExit = findViewById(R.id.fsBtnExit)
 
         // Lock portrait video frame to exact 16:9 using the shorter screen edge
@@ -198,6 +214,35 @@ class CategoryDetailActivity : AppCompatActivity() {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             hidePlayerSheet()
         }
+
+        btnPrevTrack.setOnClickListener {
+            if (playQueue.size <= 1) return@setOnClickListener
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            val prevIdx = (currentQueueIndex - 1 + playQueue.size) % playQueue.size
+            loadQueueIndex(prevIdx)
+        }
+
+        btnNextTrack.setOnClickListener {
+            if (playQueue.size <= 1) return@setOnClickListener
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            val nextIdx = (currentQueueIndex + 1) % playQueue.size
+            loadQueueIndex(nextIdx)
+        }
+
+        fsBtnNext.setOnClickListener {
+            if (playQueue.size <= 1) return@setOnClickListener
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            val nextIdx = (currentQueueIndex + 1) % playQueue.size
+            loadQueueIndex(nextIdx)
+            scheduleHudHide()
+        }
+
+        btnAutoPlay.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            autoAdvance = !autoAdvance
+            renderAutoButton()
+        }
+        renderAutoButton()
 
         btnRewind.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -343,7 +388,133 @@ class CategoryDetailActivity : AppCompatActivity() {
             true
         }
 
+        var startY = 0f
+        playerSheet.setOnTouchListener { v, event ->
+            if (isFullscreen) return@setOnTouchListener false
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    startY = event.rawY
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = event.rawY - startY
+                    if (dy > 0) playerSheet.translationY = dy
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (playerSheet.translationY > 250f) {
+                        hidePlayerSheet()
+                    } else {
+                        playerSheet.animate().translationY(0f).setDuration(250).setInterpolator(FastOutSlowInInterpolator()).start()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+
         refresh()
+    }
+
+    private fun currentThemeType(): String =
+        if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
+
+    private fun renderAutoButton() {
+        btnAutoPlay.text = if (autoAdvance) "AUTO: ON" else "AUTO: OFF"
+        btnAutoPlay.setTextColor(
+            ContextCompat.getColor(this, if (autoAdvance) R.color.te_orange else R.color.ed_dim)
+        )
+    }
+
+    private fun buildPlaybackQueue(startAnime: Anime): List<Anime> {
+        val eligibleIds = allAnime.mapTo(HashSet()) { it.id }
+        val nominees = Storage.getNominees(this, category, year).filter { it in eligibleIds }
+        val winner = Storage.getWinner(this, category, year)?.takeIf { it.id in eligibleIds }
+
+        val curated = linkedMapOf<Int, Anime>()
+        if (winner != null) curated[winner.id] = winner
+        nominees.forEach { id ->
+            allAnime.firstOrNull { it.id == id }?.let { curated[it.id] = it }
+        }
+
+        if (curated.size >= 2 && startAnime.id in curated) {
+            return curated.values.toList()
+        }
+
+        val full = linkedMapOf<Int, Anime>()
+        curated.values.forEach { full[it.id] = it }
+        allAnime.forEach { full[it.id] = it }
+        return full.values.toList().ifEmpty { listOf(startAnime) }
+    }
+
+    private fun startQueuePlayback(startAnime: Anime) {
+        playQueue = buildPlaybackQueue(startAnime)
+        val idx = playQueue.indexOfFirst { it.id == startAnime.id }.coerceAtLeast(0)
+
+        if (playerSheet.visibility != View.VISIBLE) {
+            playerSheet.visibility = View.VISIBLE
+            playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
+            playerSheet.animate()
+                .translationY(0f)
+                .setDuration(400)
+                .setInterpolator(FastOutSlowInInterpolator())
+                .start()
+        }
+
+        loadQueueIndex(idx)
+    }
+
+    private fun loadQueueIndex(index: Int) {
+        if (playQueue.isEmpty()) return
+        val safeIdx = index.coerceIn(0, playQueue.lastIndex)
+        currentQueueIndex = safeIdx
+        prefetchedForIndex = -1
+        val token = ++playRequestToken
+        val anime = playQueue[safeIdx]
+
+        val hasMulti = playQueue.size > 1
+        btnPrevTrack.isEnabled = hasMulti
+        btnNextTrack.isEnabled = hasMulti
+        fsBtnNext.isEnabled = hasMulti
+        btnPrevTrack.alpha = if (hasMulti) 1f else 0.3f
+        btnNextTrack.alpha = if (hasMulti) 1f else 0.3f
+        fsBtnNext.alpha = if (hasMulti) 1f else 0.3f
+        queuePositionText.text = "%02d / %02d".format(safeIdx + 1, playQueue.size)
+
+        val fallbackTitle = anime.title.uppercase()
+        playerTrackName.text = fallbackTitle
+        fsTrackName.text = fallbackTitle
+        playerTimeText.text = "LOADING..."
+        fsTimeText.text = "LOADING..."
+        playerProgress.progress = 0
+        playerProgress.secondaryProgress = 0
+        fsProgress.progress = 0
+        fsProgress.secondaryProgress = 0
+        telemetryStatus.text = "◌ EXTRACT"
+        telemetryStatus.setTextColor(ContextCompat.getColor(this, R.color.te_orange))
+        telemetrySpec.text = "FETCHING ${currentThemeType()}..."
+
+        player?.pause()
+        handler.removeCallbacks(updateProgressAction)
+
+        YouTubeStreamApi.fetchThemeStream(anime, currentThemeType()) { stream, err ->
+            if (token != playRequestToken || playerSheet.visibility != View.VISIBLE) return@fetchThemeStream
+            if (stream != null) {
+                playStreamInSheet(
+                    videoUrl = stream.videoUrl,
+                    audioUrl = stream.audioUrl,
+                    trackName = cleanTrackTitle(stream.title, anime.title),
+                    qualityTag = stream.qualityTag
+                )
+            } else {
+                telemetryStatus.text = "✕ ERR"
+                telemetryStatus.setTextColor(ContextCompat.getColor(this, R.color.te_orange))
+                telemetrySpec.text = (err ?: "STREAM ERROR").take(34)
+                playerTimeText.text = "FAILED"
+                fsTimeText.text = "FAILED"
+            }
+        }
     }
 
     private fun removeWinner() {
@@ -481,12 +652,7 @@ class CategoryDetailActivity : AppCompatActivity() {
                 dialog.dismiss()
                 when (opt) {
                     "PLAY TRACK (ARCHIVE)" -> {
-                        Toast.makeText(this, "EXTRACTING STREAM...", Toast.LENGTH_SHORT).show()
-                        val type = if (category.contains("Ending", ignoreCase = true)) "ED" else "OP"
-                        YouTubeStreamApi.fetchThemeStream(anime, type) { stream, err ->
-                            if (stream != null) showPlayerSheet(stream.videoUrl, stream.audioUrl, cleanTrackTitle(stream.title, anime.title), stream.qualityTag)
-                            else showDiagnosticReport(err ?: "UNKNOWN ERROR")
-                        }
+                        startQueuePlayback(anime)
                     }
                     "SEARCH YOUTUBE" -> {
                         val suffix = if (category.contains("Ending", ignoreCase = true)) "ending" else "opening"
@@ -540,38 +706,8 @@ class CategoryDetailActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private fun showDiagnosticReport(message: String) {
-        val errDialog = Dialog(this)
-        errDialog.setContentView(R.layout.dialog_brutalist_menu)
-        errDialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-        errDialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-
-        errDialog.findViewById<TextView>(R.id.menuTitle).text = "SERVER OUTAGE"
-        errDialog.findViewById<TextView>(R.id.menuTitle).setTextColor(ContextCompat.getColor(this, R.color.ed_dim))
-
-        val msg = TextView(this)
-        msg.text = message
-        msg.setTextColor(ContextCompat.getColor(this, R.color.ed_ivory))
-        msg.textSize = 14f
-        msg.typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-        msg.setPadding(56, 48, 56, 48)
-
-        errDialog.findViewById<LinearLayout>(R.id.menuOptions).addView(msg)
-        errDialog.show()
-    }
-
     @OptIn(UnstableApi::class)
-    private fun showPlayerSheet(videoUrl: String, audioUrl: String?, trackName: String, qualityTag: String = "720P") {
-
-        playerSheet.visibility = View.VISIBLE
-        playerSheet.translationY = resources.displayMetrics.heightPixels.toFloat()
-
-        playerSheet.animate()
-            .translationY(0f)
-            .setDuration(400)
-            .setInterpolator(FastOutSlowInInterpolator())
-            .start()
-
+    private fun playStreamInSheet(videoUrl: String, audioUrl: String?, trackName: String, qualityTag: String = "720P") {
         val upperTitle = trackName.uppercase()
         playerTrackName.text = upperTitle
         fsTrackName.text = upperTitle
@@ -598,6 +734,10 @@ class CategoryDetailActivity : AppCompatActivity() {
                 }
                 override fun onPlaybackStateChanged(state: Int) {
                     updatePlayPauseLabel()
+                    if (state == Player.STATE_ENDED && autoAdvance && playQueue.size > 1 && playerSheet.visibility == View.VISIBLE) {
+                        val nextIdx = (currentQueueIndex + 1) % playQueue.size
+                        loadQueueIndex(nextIdx)
+                    }
                 }
             })
         }
@@ -614,36 +754,12 @@ class CategoryDetailActivity : AppCompatActivity() {
         }
         player?.prepare()
         player?.play()
+        handler.removeCallbacks(updateProgressAction)
         handler.post(updateProgressAction)
-
-        var startY = 0f
-        playerSheet.setOnTouchListener { v, event ->
-            if (isFullscreen) return@setOnTouchListener false
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    startY = event.rawY
-                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dy = event.rawY - startY
-                    if (dy > 0) playerSheet.translationY = dy
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (playerSheet.translationY > 250f) {
-                        hidePlayerSheet()
-                    } else {
-                        playerSheet.animate().translationY(0f).setDuration(250).setInterpolator(FastOutSlowInInterpolator()).start()
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
     }
 
     private fun hidePlayerSheet() {
+        playRequestToken++
         if (isFullscreen) exitFullscreen()
         player?.pause()
         val slideOut = playerSheet.height.toFloat().coerceAtLeast(800f)
@@ -770,6 +886,14 @@ class CategoryDetailActivity : AppCompatActivity() {
                 playerProgress.secondaryProgress = bufProg
                 fsProgress.secondaryProgress = bufProg
                 telemetrySpec.text = "$currentQualityTag  •  BUF ${it.bufferedPercentage}%"
+
+                // Silently preload the next nominee's OP/ED once past halfway or <= 25s left
+                if (playQueue.size > 1 && prefetchedForIndex != currentQueueIndex && (pos >= dur / 2 || (dur - pos) <= 25_000L)) {
+                    prefetchedForIndex = currentQueueIndex
+                    val nextIdx = (currentQueueIndex + 1) % playQueue.size
+                    YouTubeStreamApi.prefetchThemeStream(playQueue[nextIdx], currentThemeType())
+                }
+
                 if (!isSeeking) {
                     val prog = ((pos * 1000) / dur).toInt()
                     val t = "${formatTime(pos)} / ${formatTime(dur)}"
@@ -794,8 +918,11 @@ class CategoryDetailActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        playRequestToken++
         player?.release()
         player = null
         handler.removeCallbacks(updateProgressAction)
+        handler.removeCallbacks(hideHudAction)
+        handler.removeCallbacks(hideFlashAction)
     }
 }

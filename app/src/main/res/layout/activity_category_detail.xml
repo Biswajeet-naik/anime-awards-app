@@ -170,7 +170,7 @@
                             style="@style/Ed.Label"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
-                            android:layout_weight="1"
+                            android:layout_weight="0.9"
                             android:gravity="center"
                             android:background="@drawable/bg_te_pad"
                             android:text="✕\nEXIT"
@@ -183,11 +183,29 @@
                             android:background="@color/ed_line" />
 
                         <TextView
+                            android:id="@+id/fsBtnNext"
+                            style="@style/Ed.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.95"
+                            android:gravity="center"
+                            android:background="@drawable/bg_te_pad"
+                            android:text="NEXT ▶|"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/te_orange" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/ed_line" />
+
+                        <TextView
                             android:id="@+id/fsBtnForward"
                             style="@style/Ed.Label"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
-                            android:layout_weight="1"
+                            android:layout_weight="0.9"
                             android:gravity="center"
                             android:background="@drawable/bg_te_pad"
                             android:text="+10S »"
@@ -205,7 +223,7 @@
                             style="@style/Ed.Label"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
-                            android:layout_weight="1"
+                            android:layout_weight="0.9"
                             android:gravity="center"
                             android:background="@drawable/bg_te_pad"
                             android:text="« -10S"
@@ -223,7 +241,7 @@
                             style="@style/Ed.Label"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
-                            android:layout_weight="1.6"
+                            android:layout_weight="1.5"
                             android:gravity="center"
                             android:background="@drawable/bg_te_orange_pad"
                             android:text="II\nPAUSE"
@@ -249,7 +267,7 @@
                 android:layout_height="1dp"
                 android:background="@color/ed_line" />
 
-            <!-- 24dp Hardware Telemetry Strip -->
+            <!-- 26dp Hardware Telemetry Strip -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="26dp"
@@ -261,15 +279,28 @@
                 <TextView
                     android:id="@+id/telemetryStatus"
                     style="@style/Ed.Label"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="◌ LOAD"
                     android:textSize="10sp"
                     android:typeface="monospace"
                     android:fontFeatureSettings="tnum"
                     android:letterSpacing="0.12"
                     android:textColor="@color/te_orange" />
+
+                <TextView
+                    android:id="@+id/queuePositionText"
+                    style="@style/Ed.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="01 / 01"
+                    android:textSize="10sp"
+                    android:typeface="monospace"
+                    android:fontFeatureSettings="tnum"
+                    android:letterSpacing="0.10"
+                    android:textColor="@color/ed_ivory" />
 
                 <TextView
                     android:id="@+id/telemetrySpec"
@@ -296,8 +327,8 @@
                 android:layout_height="wrap_content"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:paddingTop="16dp"
-                android:paddingBottom="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp"
                 android:orientation="vertical">
 
                 <LinearLayout
@@ -312,7 +343,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textSize="24sp"
+                        android:textSize="22sp"
                         android:lineSpacingMultiplier="0.95"
                         android:maxLines="2"
                         android:ellipsize="end"
@@ -335,7 +366,7 @@
                     android:id="@+id/playerProgress"
                     android:layout_width="match_parent"
                     android:layout_height="24dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:paddingStart="2dp"
                     android:paddingEnd="2dp"
                     android:max="1000"
@@ -343,6 +374,70 @@
                     android:thumbOffset="0dp"
                     android:progressDrawable="@drawable/seekbar_te_track"
                     android:thumb="@drawable/seekbar_te_thumb" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ed_line" />
+
+            <!-- Connected Queue Transport Strip: PREV | AUTO | NEXT -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnPrevTrack"
+                    style="@style/Ed.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_te_pad"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:text="|◀ PREV"
+                    android:textColor="@color/ed_ivory"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/ed_line" />
+
+                <TextView
+                    android:id="@+id/btnAutoPlay"
+                    style="@style/Ed.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1.15"
+                    android:background="@drawable/bg_te_pad"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:text="AUTO: ON"
+                    android:textColor="@color/te_orange"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/ed_line" />
+
+                <TextView
+                    android:id="@+id/btnNextTrack"
+                    style="@style/Ed.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_te_pad"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:text="NEXT ▶|"
+                    android:textColor="@color/ed_ivory"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <View
