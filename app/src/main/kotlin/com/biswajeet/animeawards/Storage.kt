@@ -3,11 +3,28 @@ package com.biswajeet.animeawards
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 // One award category. If genre is set, it fills itself from that AniList genre.
 // If genre is null, you nominate by hand.
 data class Category(val name: String, val genre: String? = null)
+
+data class BackupSummary(
+    val animeCount: Int,
+    val yearCount: Int,
+    val winnerCount: Int
+)
+
+data class ParsedBackup(
+    val summary: BackupSummary,
+    val anime: List<Anime>,
+    val releaseYears: Map<Int, Int>,
+    val nomineesByYear: Map<Int, Map<String, List<Int>>>,
+    val winnersByYear: Map<Int, Map<String, Int>>
+)
 
 object Storage {
 
@@ -218,5 +235,256 @@ object Storage {
             editor.putInt(key, id)
         }
         editor.apply()
+    }
+
+    // ---------- Portable Local JSON Vault (Backup & Restore) ----------
+
+    @Synchronized
+    fun exportBackupJson(context: Context): Pair<String, BackupSummary> {
+        val animeList = getAnime(context)
+        val yearsMap = getYears(context)
+        val allPrefs = prefs(context).all
+
+        val nomineesByYear = linkedMapOf<Int, MutableMap<String, List<Int>>>()
+        val winnersByYear = linkedMapOf<Int, MutableMap<String, Int>>()
+
+        for ((key, value) in allPrefs) {
+            when {
+                key.startsWith("nominees2_") && value is String -> {
+                    val cat = key.removePrefix("nominees2_")
+                    val ids = parseIntArray(value)
+                    if (ids.isNotEmpty()) {
+                        nomineesByYear.getOrPut(LEGACY_YEAR) { linkedMapOf() }[cat] = ids
+                    }
+                }
+                key.startsWith("nominees3_") && value is String -> {
+                    val rest = key.removePrefix("nominees3_")
+                    val sep = rest.indexOf('_')
+                    if (sep > 0) {
+                        val year = rest.substring(0, sep).toIntOrNull()
+                        val cat = rest.substring(sep + 1)
+                        val ids = parseIntArray(value)
+                        if (year != null && ids.isNotEmpty()) {
+                            nomineesByYear.getOrPut(year) { linkedMapOf() }[cat] = ids
+                        }
+                    }
+                }
+                key.startsWith("winner2_") && value is Int && value != -1 -> {
+                    val cat = key.removePrefix("winner2_")
+                    winnersByYear.getOrPut(LEGACY_YEAR) { linkedMapOf() }[cat] = value
+                }
+                key.startsWith("winner3_") && value is Int && value != -1 -> {
+                    val rest = key.removePrefix("winner3_")
+                    val sep = rest.indexOf('_')
+                    if (sep > 0) {
+                        val year = rest.substring(0, sep).toIntOrNull()
+                        val cat = rest.substring(sep + 1)
+                        if (year != null) {
+                            winnersByYear.getOrPut(year) { linkedMapOf() }[cat] = value
+                        }
+                    }
+                }
+            }
+        }
+
+        val root = JSONObject()
+        root.put("app", "SLATE")
+        root.put("schemaVersion", 1)
+        root.put(
+            "exportedAt",
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
+        )
+
+        val animeArr = JSONArray()
+        animeList.forEach { a ->
+            animeArr.put(
+                JSONObject()
+                    .put("id", a.id)
+                    .put("title", a.title)
+                    .put("genres", JSONArray(a.genres))
+                    .put("cover", a.coverUrl)
+            )
+        }
+        root.put("anime", animeArr)
+
+        val yearsObj = JSONObject()
+        yearsMap.forEach { (id, yr) -> yearsObj.put(id.toString(), yr) }
+        root.put("releaseYears", yearsObj)
+
+        val nomObj = JSONObject()
+        nomineesByYear.forEach { (year, cats) ->
+            val catObj = JSONObject()
+            cats.forEach { (cat, ids) ->
+                val arr = JSONArray()
+                ids.forEach { arr.put(it) }
+                catObj.put(cat, arr)
+            }
+            nomObj.put(year.toString(), catObj)
+        }
+        root.put("nominees", nomObj)
+
+        val winObj = JSONObject()
+        var winnerCount = 0
+        winnersByYear.forEach { (year, cats) ->
+            val catObj = JSONObject()
+            cats.forEach { (cat, id) ->
+                catObj.put(cat, id)
+                winnerCount++
+            }
+            winObj.put(year.toString(), catObj)
+        }
+        root.put("winners", winObj)
+
+        val distinctYears = buildSet {
+            yearsMap.values.filter { it > 0 }.forEach { add(it) }
+            addAll(nomineesByYear.keys)
+            addAll(winnersByYear.keys)
+        }
+
+        val summary = BackupSummary(
+            animeCount = animeList.size,
+            yearCount = distinctYears.size,
+            winnerCount = winnerCount
+        )
+        return root.toString(2) to summary
+    }
+
+    fun parseBackup(rawJson: String): ParsedBackup {
+        val root = JSONObject(rawJson)
+        if (!root.has("anime")) {
+            throw IllegalArgumentException("Missing anime list")
+        }
+
+        val animeArr = root.getJSONArray("anime")
+        val animeList = ArrayList<Anime>(animeArr.length())
+        for (i in 0 until animeArr.length()) {
+            val obj = animeArr.getJSONObject(i)
+            val genresArr = obj.optJSONArray("genres") ?: JSONArray()
+            val genres = ArrayList<String>(genresArr.length())
+            for (g in 0 until genresArr.length()) {
+                genres.add(genresArr.getString(g))
+            }
+            animeList.add(
+                Anime(
+                    id = obj.getInt("id"),
+                    title = obj.getString("title"),
+                    genres = genres,
+                    coverUrl = obj.optString("cover", "")
+                )
+            )
+        }
+
+        val yearsMap = HashMap<Int, Int>()
+        root.optJSONObject("releaseYears")?.let { yObj ->
+            yObj.keys().forEach { k ->
+                val id = k.toIntOrNull()
+                if (id != null) yearsMap[id] = yObj.getInt(k)
+            }
+        }
+
+        val nomineesByYear = linkedMapOf<Int, Map<String, List<Int>>>()
+        root.optJSONObject("nominees")?.let { nObj ->
+            nObj.keys().forEach { yKey ->
+                val year = yKey.toIntOrNull() ?: return@forEach
+                val catsObj = nObj.optJSONObject(yKey) ?: return@forEach
+                val catMap = linkedMapOf<String, List<Int>>()
+                catsObj.keys().forEach { cat ->
+                    val arr = catsObj.optJSONArray(cat) ?: return@forEach
+                    val ids = ArrayList<Int>(arr.length())
+                    for (i in 0 until arr.length()) ids.add(arr.getInt(i))
+                    if (ids.isNotEmpty()) catMap[cat] = ids
+                }
+                if (catMap.isNotEmpty()) nomineesByYear[year] = catMap
+            }
+        }
+
+        val winnersByYear = linkedMapOf<Int, Map<String, Int>>()
+        var winnerCount = 0
+        root.optJSONObject("winners")?.let { wObj ->
+            wObj.keys().forEach { yKey ->
+                val year = yKey.toIntOrNull() ?: return@forEach
+                val catsObj = wObj.optJSONObject(yKey) ?: return@forEach
+                val catMap = linkedMapOf<String, Int>()
+                catsObj.keys().forEach { cat ->
+                    val id = catsObj.getInt(cat)
+                    if (id != -1) {
+                        catMap[cat] = id
+                        winnerCount++
+                    }
+                }
+                if (catMap.isNotEmpty()) winnersByYear[year] = catMap
+            }
+        }
+
+        val distinctYears = buildSet {
+            yearsMap.values.filter { it > 0 }.forEach { add(it) }
+            addAll(nomineesByYear.keys)
+            addAll(winnersByYear.keys)
+        }
+
+        return ParsedBackup(
+            summary = BackupSummary(
+                animeCount = animeList.size,
+                yearCount = distinctYears.size,
+                winnerCount = winnerCount
+            ),
+            anime = animeList,
+            releaseYears = yearsMap,
+            nomineesByYear = nomineesByYear,
+            winnersByYear = winnersByYear
+        )
+    }
+
+    @Synchronized
+    fun restoreBackup(context: Context, backup: ParsedBackup) {
+        val editor = prefs(context).edit().clear()
+
+        val animeArr = JSONArray()
+        backup.anime.forEach { a ->
+            animeArr.put(
+                JSONObject()
+                    .put("id", a.id)
+                    .put("title", a.title)
+                    .put("genres", JSONArray(a.genres))
+                    .put("cover", a.coverUrl)
+            )
+        }
+        editor.putString("anime_v2", animeArr.toString())
+
+        val yearsObj = JSONObject()
+        backup.releaseYears.forEach { (id, yr) -> yearsObj.put(id.toString(), yr) }
+        editor.putString("release_years", yearsObj.toString())
+
+        backup.nomineesByYear.forEach { (year, cats) ->
+            cats.forEach { (cat, ids) ->
+                val arr = JSONArray()
+                ids.forEach { arr.put(it) }
+                editor.putString(nomineesKey(cat, year), arr.toString())
+            }
+        }
+
+        backup.winnersByYear.forEach { (year, cats) ->
+            cats.forEach { (cat, id) ->
+                editor.putInt(winnerKey(cat, year), id)
+            }
+        }
+
+        editor.commit()
+
+        // Rebuild in-memory caches cleanly in one pass
+        cachedAnime = null
+        cachedYears = null
+        invalidateDerivedCaches()
+        getAnime(context)
+        getYears(context)
+    }
+
+    private fun parseIntArray(json: String): List<Int> {
+        return try {
+            val arr = JSONArray(json)
+            List(arr.length()) { arr.getInt(it) }
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 }

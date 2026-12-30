@@ -78,6 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:orientation="horizontal">
 
             <Button
@@ -93,6 +94,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Import" />
+
+            <Button
+                android:id="@+id/backupButton"
+                style="@style/Ed.Action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Backup" />
         </LinearLayout>
 
         <View
@@ -101,6 +109,22 @@
             android:layout_marginStart="20dp"
             android:layout_marginEnd="20dp"
             android:background="@color/ed_line" />
+
+        <TextView
+            android:id="@+id/vaultStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="20dp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.06"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textAllCaps="true"
+            android:textColor="@color/te_orange"
+            android:textSize="11sp"
+            android:visibility="gone" />
 
         <FrameLayout
             android:layout_width="match_parent"
