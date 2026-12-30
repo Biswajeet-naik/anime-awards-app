@@ -6,6 +6,10 @@ plugins {
 // Comes from the GitHub secret MAL_CLIENT_ID during the Actions build.
 val malClientId: String = System.getenv("MAL_CLIENT_ID") ?: ""
 
+base {
+    archivesName.set("SLATE")
+}
+
 android {
     namespace = "com.biswajeet.animeawards"
     compileSdk = 34

@@ -1,9 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Sharp elongated 4-point anime/award star (#FF4D00) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,24 L74,84 L34,84 Z" />
+        android:fillColor="#FF4D00"
+        android:pathData="M54,25 L57.2,37.8 L70,41 L57.2,44.2 L54,59 L50.8,44.2 L38,41 L50.8,37.8 Z" />
+
+    <!-- Folded V-ribbon cradle — left bar (#F0EDE5) -->
+    <path
+        android:fillColor="#F0EDE5"
+        android:pathData="M28,48 L52.5,72.5 L46,79 L28,61 Z" />
+
+    <!-- Folded V-ribbon cradle — right bar (#F0EDE5) -->
+    <path
+        android:fillColor="#F0EDE5"
+        android:pathData="M80,48 L80,61 L60,81 L47,81 Z" />
 </vector>
