@@ -35,6 +35,7 @@ class CategoriesActivity : AppCompatActivity() {
     private lateinit var winnersText: TextView
     private lateinit var nominationsText: TextView
     private lateinit var categoriesRange: TextView
+    private lateinit var ceremonyReadyText: TextView
     private lateinit var winnersProgress: ProgressBar
     private lateinit var prevButton: Button
     private lateinit var nextButton: Button
@@ -64,6 +65,7 @@ class CategoriesActivity : AppCompatActivity() {
         winnersText = findViewById(R.id.winnersText)
         nominationsText = findViewById(R.id.nominationsText)
         categoriesRange = findViewById(R.id.categoriesRange)
+        ceremonyReadyText = findViewById(R.id.ceremonyReadyText)
         winnersProgress = findViewById(R.id.winnersProgress)
         prevButton = findViewById(R.id.prevYear)
         nextButton = findViewById(R.id.nextYear)
@@ -129,6 +131,15 @@ class CategoriesActivity : AppCompatActivity() {
         hofBtn.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             val intent = Intent(this, HallOfFameActivity::class.java)
+            intent.putExtra("year", year)
+            startActivity(intent)
+        }
+
+        val ceremonyBar = findViewById<View>(R.id.ceremonyLaunchBar)
+        Motion.bindPress(ceremonyBar, 0.985f)
+        ceremonyBar.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            val intent = Intent(this, CeremonyActivity::class.java)
             intent.putExtra("year", year)
             startActivity(intent)
         }
@@ -452,6 +463,10 @@ class CategoriesActivity : AppCompatActivity() {
         categoriesRange.text = String.format("01 — %02d", total)
         winnersProgress.max = total.coerceAtLeast(1)
         winnersProgress.setProgress(winners, true)
+        ceremonyReadyText.text = String.format("%02d READY  →", winners)
+        ceremonyReadyText.setTextColor(
+            ContextCompat.getColor(this, if (winners > 0) R.color.ed_ivory else R.color.ed_dim)
+        )
 
         if (animate) adapter.playEntrance()
         adapter.notifyDataSetChanged()

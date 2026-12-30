@@ -280,6 +280,45 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Ceremony mode launch bar -->
+            <LinearLayout
+                android:id="@+id/ceremonyLaunchBar"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_te_pad"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    style="@style/Ed.Display"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:letterSpacing="0.06"
+                    android:text="▶  CEREMONY MODE"
+                    android:textColor="@color/te_orange"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/ceremonyReadyText"
+                    style="@style/Ed.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/ed_muted"
+                    android:textSize="11sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:background="@color/ed_line" />
+
             <!-- Category list -->
             <LinearLayout
                 android:layout_width="match_parent"
