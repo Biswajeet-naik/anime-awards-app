@@ -43,7 +43,7 @@ jobs:
 
       - name: Verify Gradle build with new extractor
         if: steps.check.outputs.updated == 'true'
-        run: gradle assembleDebug
+        run: gradle assembleDebug && mv app/build/outputs/apk/debug/SLATE-debug.apk app/build/outputs/apk/debug/SLATE.apk
 
       - name: Commit updated version
         if: steps.check.outputs.updated == 'true'
@@ -58,5 +58,5 @@ jobs:
         if: steps.check.outputs.updated == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: SLATE-debug-${{ steps.check.outputs.version }}
+          name: SLATE-${{ steps.check.outputs.version }}
           path: app/build/outputs/apk/debug/*.apk

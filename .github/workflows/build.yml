@@ -20,13 +20,15 @@ jobs:
         with:
           gradle-version: 8.14.4
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build APK
+        run: |
+          gradle assembleDebug
+          mv app/build/outputs/apk/debug/SLATE-debug.apk app/build/outputs/apk/debug/SLATE.apk
         env:
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
 
       - uses: actions/upload-artifact@v7
         with:
-          name: SLATE-debug
-          path: app/build/outputs/apk/debug/SLATE-debug.apk
+          name: SLATE
+          path: app/build/outputs/apk/debug/SLATE.apk
           archive: false
